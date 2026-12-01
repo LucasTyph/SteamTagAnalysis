@@ -157,6 +157,7 @@ def overlay(store, out: Path) -> dict:
     catalog = store.load_catalog()
     names = store.load_tag_names()
     snaps = latest_snapshots(store)
+    pages = store.load_pages()
     from pipeline.config import ANALYSIS
 
     excluded = set(ANALYSIS.excluded_tags)
@@ -216,6 +217,9 @@ def overlay(store, out: Path) -> dict:
             stats["now_noticed"] += 1
             continue
         row.update(reviews=reviews, pct=pct if reviews else None, checked=day)
+        if row.get("developer") is None and appid in pages:
+            row.update(_from_page(pages[appid]))
+            row["adult"] = row["adult"] or pages[appid].get("mature_screenshots") not in ("", "0")
         m["rows"][appid] = row
 
     out.mkdir(parents=True, exist_ok=True)
@@ -292,3 +296,26 @@ def export_genres(con, out: Path, as_of: str | None, min_games: int = 10) -> dic
     out.mkdir(parents=True, exist_ok=True)
     (out / "genres.json").write_text(json.dumps(doc, separators=(",", ":")), "utf-8")
     return doc
+
+
+def _from_page(page: dict) -> dict:
+    """Unnoticed-row fields from the tracker's launch-day page (store.PAGE_FIELDS)."""
+
+    def num(k: str) -> int | None:
+        return int(page[k]) if page.get(k) not in (None, "") else None
+
+    price = page.get("price")
+    features = [int(x) for x in (page.get("feature_categories") or "").split(";") if x]
+    return {
+        "developer": page.get("developer") or None,
+        "publisher": page.get("publisher") or None,
+        "price": float(price) if price not in (None, "") else None,
+        "free": page.get("free") == "1",
+        "screenshots": num("screenshots"),
+        "trailers": num("trailers"),
+        "languages": num("languages"),
+        "desc_words": num("desc_words"),
+        "links": num("links"),
+        "achievements": ACHIEVEMENTS in features,
+        "deck": num("deck"),
+    }

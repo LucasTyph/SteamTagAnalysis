@@ -396,3 +396,63 @@ def test_settle_needs_25_games(tmp_path):
 
     s = json.loads((tmp_path / "out/aggregates.json").read_text())["settle"][0]
     assert s["n"] == 10 and "median" not in s
+
+
+def test_daily_run_captures_each_launch_page_once(tmp_path):
+    store = seed_store(tmp_path)
+    page = {
+        "basic_info": {"developers": [{"name": "Dev"}], "publishers": [{"name": "Pub"}]},
+        "screenshots": {"all_ages_screenshots": [{"filename": f"ss_{'a' * 40}.jpg"}] * 3},
+        "trailers": {"highlights": [{}]},
+        "supported_languages": [{"elanguage": 0, "supported": True}],
+        "categories": {"feature_categoryids": [22]},
+        "best_purchase_option": {"original_price_in_cents": 499},
+    }
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        resp = fake_steam({10, 30}, {})(req)
+        if "GetItems" in str(req.url):
+            body = json.loads(resp.content)
+            for it in body["response"]["store_items"]:
+                it.update(page)
+            return httpx.Response(200, json=body)
+        return resp
+
+    with make_client(handler) as client:
+        stats = run_daily(store, client, TODAY, "key", log=lambda m: None)
+    pages = store.load_pages()
+    assert stats["pages"] == 2 and set(pages) == {10, 30}
+    p = pages[10]
+    assert (p["developer"], p["publisher"], p["price"]) == ("Dev", "Pub", "4.99")
+    assert (p["screenshots"], p["trailers"], p["languages"]) == ("3", "1", "1")
+    assert p["feature_categories"] == "22" and p["shot_ids"] == ";".join(["a" * 12] * 3)
+    assert p["captured_on"] == TODAY.isoformat() and p["days_after_release"] == "1"
+
+    with make_client(handler) as client:
+        later = run_daily(store, client, TODAY + timedelta(days=1), "key", log=lambda m: None)
+    assert later["pages"] == 0 and len(store.load_pages()) == 2  # kept from launch
+
+
+def test_cohorts_count_reviews_at_day_7_and_30_by_release_week(tmp_path):
+    from pipeline.tracking.export import cohorts
+
+    store = TrackingStore(tmp_path / "tracking")
+    monday = date(2026, 10, 26)
+    tracked = dict(status=RELEASED, tracked_from="2026-11-18")
+    catalog = {
+        1: CatalogEntry(1, "A", release_date=monday.isoformat(), **tracked),
+        2: CatalogEntry(2, "B", release_date=(monday + timedelta(days=3)).isoformat(), **tracked),
+        3: CatalogEntry(3, "C", release_date=(monday + timedelta(days=7)).isoformat(), **tracked),
+    }
+    store.save_catalog(catalog)
+    snaps = {  # day → [(appid, reviews, pct)]
+        monday + timedelta(days=30): [(1, 0, None)],
+        monday + timedelta(days=33): [(2, 25, 90)],
+        monday + timedelta(days=14): [(3, 4, 100)],  # day 7 for game 3
+    }
+    for day, rows in snaps.items():
+        store.append_snapshots(day, rows)
+    weeks = {r[0]: r[1:] for r in cohorts(store, catalog)}
+    # [games, d7 measured, d7 zero, d7 under 10, d30 measured, d30 zero, d30 under 10]
+    assert weeks["2026-10-26"] == [2, 0, 0, 0, 2, 1, 1]
+    assert weeks["2026-11-02"] == [1, 1, 0, 1, 0, 0, 0]

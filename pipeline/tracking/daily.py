@@ -23,6 +23,7 @@ from datetime import UTC, date, datetime, timedelta
 from pipeline.fetch.client import FetchError, SteamClient, Stopped
 from pipeline.fetch.items import fetch_batch
 from pipeline.fetch.perapp import STAGES as PERAPP_STAGES
+from pipeline.fetch.signals import compute as compute_signals
 from pipeline.tracking.store import COMING_SOON, RELEASED, CatalogEntry, TrackingStore
 
 APPLIST_URL = "https://api.steampowered.com/IStoreService/GetAppList/v1/"
@@ -105,6 +106,31 @@ def update_meta(entry: CatalogEntry, item: dict) -> None:
         entry.tags = ";".join(str(int(t["tagid"])) for t in tags[:10])
     release = item.get("release") or {}
     entry.early_access = "1" if release.get("is_early_access") else "0"
+
+
+def page_row(entry: CatalogEntry, item: dict, today: date) -> dict | None:
+    """The game's store page as captured today (signals.py), for `pages/`."""
+    if item.get("missing") or item.get("success") != 1 or not entry.release_date:
+        return None
+    sig = compute_signals(item)
+    info = item.get("basic_info") or {}
+    devs = info.get("developers") or []
+    pubs = info.get("publishers") or []
+    purchase = item.get("best_purchase_option") or {}
+    cents = purchase.get("original_price_in_cents") or purchase.get("final_price_in_cents")
+    lists = ("feature_categories", "player_categories", "controller_categories", "shot_ids")
+    return {
+        "appid": entry.appid,
+        "captured_on": today.isoformat(),
+        "days_after_release": (today - date.fromisoformat(entry.release_date)).days,
+        "developer": devs[0].get("name", "") if devs else "",
+        "publisher": pubs[0].get("name", "") if pubs else "",
+        "price": "" if cents is None else int(cents) / 100,
+        "free": int(bool(item.get("is_free"))),
+        **{k: ";".join(str(v) for v in sig[k]) for k in lists},
+        **{k: "" if v is None else int(v) if isinstance(v, bool) else v
+           for k, v in sig.items() if k not in lists},
+    }  # fmt: skip
 
 
 def apply_item(
@@ -233,6 +259,7 @@ def run_daily(
         "discovered": 0,
         "rechecked": 0,
         "newly_tracked": 0,
+        "pages": 0,
         "snapshots": 0,
         "histograms": 0,
         "histograms_pending": 0,
@@ -317,6 +344,16 @@ def run_daily(
         stats["snapshots"] = store.append_snapshots(today, rows)
         log(f"snapshot: {stats['snapshots']:,} of {len(tracked):,} tracked games")
         store.save_catalog(catalog)
+
+        # 3b. Launch-day store pages: once per game, from the items fetched above.
+        have = set(store.load_pages())
+        pages = [
+            row
+            for a in tracked
+            if a not in have and (row := page_row(catalog[a], fetched.get(a) or {}, today))
+        ]
+        stats["pages"] = store.append_pages(today, pages)
+        log(f"store pages: {stats['pages']:,} captured")
 
         # 4. Exact daily counts, oldest first.
         due_h = sorted(

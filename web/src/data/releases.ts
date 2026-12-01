@@ -64,6 +64,30 @@ export interface Aggregates {
   speed_by_tag: TagSpeed[];
   risers: Mover[];
   fallers: Mover[];
+  /** [week (Monday), games, then per cohort day: games measured, 0 reviews, under 10]. */
+  cohorts?: [string, ...number[]][];
+  cohort_days?: number[];
+}
+
+export interface CohortPoint {
+  week: string;
+  games: number;
+  day: number;
+  measured: number;
+  zero: number; // % of measured games
+  under: number; // % with fewer than 10 reviews
+}
+
+/** Cohort rows → points, keeping only weeks where most games have reached the day. */
+export function cohortPoints(a: Aggregates, minShare = 0.9): CohortPoint[] {
+  const days = a.cohort_days ?? [];
+  return (a.cohorts ?? []).flatMap(([week, games, ...rest]) =>
+    days.flatMap((day, i) => {
+      const [measured, zero, under] = rest.slice(3 * i, 3 * i + 3) as number[];
+      if (!games || measured < minShare * games) return [];
+      return [{ week, games, day, measured, zero: (100 * zero) / measured, under: (100 * under) / measured }];
+    }),
+  );
 }
 
 export interface GameDays {

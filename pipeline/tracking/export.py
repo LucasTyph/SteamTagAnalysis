@@ -108,6 +108,46 @@ def latest_snapshots(store: TrackingStore) -> dict[int, tuple[int, int | None]]:
     return out
 
 
+COHORT_DAYS = (7, 30)
+UNNOTICED_BELOW = 10
+
+
+def cohorts(store: TrackingStore, catalog: dict[int, CatalogEntry]) -> list[list]:
+    """Per release week (Monday): games, then for each of COHORT_DAYS the games with a
+    snapshot on that day after release and how many had 0 / under 10 reviews by then.
+
+    Snapshots are Steam's review totals recorded daily, so a game's day-N count is
+    known on day N (the exact daily counts lag by up to 21 days). Only the snapshots
+    needed are kept while reading, so memory doesn't grow with the history.
+    """
+    wanted: dict[str, dict[int, int]] = defaultdict(dict)  # date → appid → day offset
+    week_of: dict[int, date] = {}
+    for a, e in catalog.items():
+        if not (e.tracked_from and e.release_date):
+            continue
+        release = date.fromisoformat(e.release_date)
+        week_of[a] = release - timedelta(days=release.weekday())
+        for n in COHORT_DAYS:
+            wanted[(release + timedelta(days=n)).isoformat()][a] = n
+    seen: dict[tuple[int, int], int] = {}
+    for path in sorted((store.root / "snapshots").glob("*.csv")):
+        for r in _read_csv(path):
+            n = wanted.get(r["date"], {}).get(int(r["appid"]))
+            if n is not None:
+                seen[(int(r["appid"]), n)] = int(r["review_count"])
+    rows: dict[date, list[int]] = {}
+    for a, week in week_of.items():
+        row = rows.setdefault(week, [0] + [0] * 3 * len(COHORT_DAYS))
+        row[0] += 1
+        for i, n in enumerate(COHORT_DAYS):
+            count = seen.get((a, n))
+            if count is not None:
+                row[1 + 3 * i] += 1
+                row[2 + 3 * i] += count == 0
+                row[3 + 3 * i] += count < UNNOTICED_BELOW
+    return [[w.isoformat(), *rows[w]] for w in sorted(rows)]
+
+
 def primary_tag(entry: CatalogEntry, names: dict[int, str]) -> str | None:
     excluded = set(ANALYSIS.excluded_tags)
     for t in entry.tags.split(";") if entry.tags else []:
@@ -241,6 +281,9 @@ def run(store: TrackingStore, out: Path, min_reviews: int = 5) -> dict:
         "curve_full_launch": curve([h for h in clean if h.entry.early_access == "0"], max_day),
         "settle": settle(clean),
         "speed_by_tag": speed_by_tag(clean, names),
+        # [week, games, d7 games, d7 zero, d7 under 10, d30 games, d30 zero, d30 under 10]
+        "cohorts": cohorts(store, store.load_catalog()),
+        "cohort_days": list(COHORT_DAYS),
         "fallers": movers[:10],
         "risers": movers[::-1][:10],
     }

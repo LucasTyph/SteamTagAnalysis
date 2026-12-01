@@ -398,9 +398,15 @@ Two kinds of "low quality", kept separate so they can be compared:
   the backfill workflow (`stp track history`, round-robin across quarters so partial runs stay
   balanced) into `history/reviews.csv`. Windows are calendar months (launch month + next; first 12
   months), because older histograms are monthly. `stp track history-summary` prints the table.
-- [ ] **P3.4 Launch-day data in the tracker**: record the P3.2 signals when a game is first tracked
+- [x] **P3.4 Launch-day data in the tracker**: record the P3.2 signals when a game is first tracked
   (genuinely at launch), plus weekly release-cohort metrics: share with 0 and with under 10 reviews
   at days 7 and 30. Accumulates from 2026-12-18 (30 days after tracking began).
+  *Done:* the tracker's daily GetItems already returns full pages (P3.2), so each tracked game's
+  page is saved once to `pages/<week>.csv` with no extra requests (games tracked before this get
+  theirs on the next run, with `days_after_release`). Cohorts use the daily snapshots rather than
+  the 21-day histograms, so day-30 figures already exist for releases from 2026-10-19; shown on New
+  Releases once 90% of a week's games reach the day. Launch pages also fill in developer and
+  page details for tracker-only rows on Unnoticed Releases.
 
 ### B. Analysis
 - [ ] **P3.5 The trend**: per release month, releases, share unnoticed at a fixed age (P3.3, then

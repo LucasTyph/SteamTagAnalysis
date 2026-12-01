@@ -84,6 +84,14 @@ def make_store(tmp_path):
     store.append_snapshots(
         date(2026, 12, 5), [(4, 12, 90), (1, 3, 100), (9, 0, None), (10, 40, 95)]
     )
+    store.append_pages(
+        date(2026, 12, 3),
+        [
+            {"appid": 9, "developer": "Launch Dev", "publisher": "Launch Pub", "price": "2.99",
+             "free": "0", "screenshots": "6", "trailers": "0", "languages": "3", "desc_words": "40",
+             "links": "1", "feature_categories": "22;62", "deck": "0", "mature_screenshots": "0"}
+        ],
+    )  # fmt: skip
     return store
 
 
@@ -103,8 +111,11 @@ def test_overlay_applies_newer_tracker_counts(tmp_path):
 
     dec_doc, dec_rows = month(out, "2026-12")
     assert dec_doc["released"] == 2 and dec_doc["noticed"] == [10]
-    assert dec_rows[9]["developer"] is None and dec_rows[9]["tags"] == ["Puzzle", "Nudity"]
+    assert dec_rows[9]["tags"] == ["Puzzle", "Nudity"]
     assert dec_rows[9]["adult"] is True and dec_rows[9]["ea"] is True
+    # its launch-day page fills in what the monthly data would have had
+    assert dec_rows[9]["developer"] == "Launch Dev" and dec_rows[9]["price"] == 2.99
+    assert dec_rows[9]["screenshots"] == 6 and dec_rows[9]["achievements"] is True
     assert stats["added"] == 2 and stats["now_noticed"] == 2
     index = json.loads((out / "index.json").read_text("utf-8"))
     assert index["last_checked"] == "2026-12-05" and index["months"][-1] == ["2026-12", 2, 1]

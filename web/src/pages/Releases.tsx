@@ -9,6 +9,7 @@ import {
   type ReleaseGame,
   type ReleasesData,
   type Settle,
+  cohortPoints,
   cumulativeSeries,
   loadGameDays,
   loadReleases,
@@ -96,6 +97,8 @@ function ReleasesView({ d }: { d: ReleasesData }) {
         <p className="muted small">Games that came out each day, by Steam's release date (the current day is left out until it ends).</p>
         <PerDayChart data={perDay.slice(-60)} />
       </div>
+
+      <CohortPanel agg={agg} />
 
       <div className="panel">
         <h2>Does the score settle after the first days?</h2>
@@ -221,6 +224,83 @@ function PerDayChart({ data }: { data: [string, number][] }) {
     [data],
   );
   return <div className="plot" ref={ref} role="img" aria-label="Steam releases per day" />;
+}
+
+function CohortPanel({ agg }: { agg: ReleasesData["aggregates"] }) {
+  const points = cohortPoints(agg);
+  const days = agg.cohort_days ?? [];
+  const ref = usePlot(
+    (width) =>
+      Plot.plot({
+        width,
+        height: 220,
+        marginLeft: 40,
+        x: { type: "utc", label: "Release week →" },
+        y: { domain: [0, 100], label: "↑ % with fewer than 10 reviews", grid: true },
+        color: { domain: days.map((d) => `By day ${d}`), range: SERIES_COLORS, legend: true },
+        marks: [
+          Plot.line(points, { x: (p) => new Date(`${p.week}T00:00:00Z`), y: "under", stroke: (p) => `By day ${p.day}`, strokeWidth: 2 }),
+          Plot.dot(points, { x: (p) => new Date(`${p.week}T00:00:00Z`), y: "under", fill: (p) => `By day ${p.day}`, r: 3.5 }),
+          Plot.tip(
+            points,
+            Plot.pointer({
+              x: (p) => new Date(`${p.week}T00:00:00Z`),
+              y: "under",
+              title: (p) =>
+                `Released week of ${fmtDate(p.week)}
+By day ${p.day}: ${p.under.toFixed(0)}% under 10 reviews, ${p.zero.toFixed(0)}% none
+${fmtInt(p.measured)} games`,
+            }),
+          ),
+        ],
+        style: { background: "transparent", fontSize: "12px" },
+      }),
+    [points.length, agg],
+  );
+  if (!points.length) return null;
+  const weeks = [...new Set(points.map((p) => p.week))].sort().reverse();
+  const at = (week: string, day: number) => points.find((p) => p.week === week && p.day === day);
+  return (
+    <div className="panel">
+      <h2>How many new releases go unnoticed?</h2>
+      <p className="muted small">
+        Share of each week&apos;s releases with no reviews, and with fewer than 10, a set number of days after launch
+        (Steam&apos;s review count recorded that day). A week appears once 90% of its games have reached the day.{" "}
+        <Link to="/unnoticed">See the games →</Link>
+      </p>
+      <div className="plot" ref={ref} role="img" aria-label="Share of new releases with fewer than 10 reviews by release week" />
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Released (week of)</th>
+              <th className="num">Games</th>
+              {days.map((d) => (
+                <th key={d} className="num" colSpan={2}>
+                  By day {d}: none / under 10
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {weeks.map((w) => (
+              <tr key={w}>
+                <td>{fmtDate(w)}</td>
+                <td className="num">{fmtInt(points.find((p) => p.week === w)!.games)}</td>
+                {days.map((d) => {
+                  const p = at(w, d);
+                  return [
+                    <td key={`${d}z`} className="num">{p ? `${p.zero.toFixed(0)}%` : "–"}</td>,
+                    <td key={`${d}u`} className="num">{p ? `${p.under.toFixed(0)}%` : "–"}</td>,
+                  ];
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
 /** 2-point bins from −25 to +25 (values beyond are clamped into the end bins). */

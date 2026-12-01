@@ -5,6 +5,7 @@ Layout (all plain CSV, sorted, so git stores small diffs):
     catalog.csv                       one row per game being watched or tracked
     snapshots/YYYY-Www.csv            daily review totals per tracked game (ISO week)
     daily_reviews/YYYY-Www.csv        exact positive/negative reviews per game per day (ISO week)
+    pages/YYYY-Www.csv                each tracked game's store page when first seen (capture week)
 
 Files are per ISO week (e.g. 2026-W47) so none grows past a few MB: at ~200 releases
 a day, monthly files would reach ~55 MB, beyond GitHub's 50 MB warning.
@@ -60,6 +61,15 @@ class CatalogEntry:
 CATALOG_FIELDS = [f.name for f in fields(CatalogEntry)]
 SNAPSHOT_FIELDS = ["date", "appid", "review_count", "pct_positive"]
 DAILY_FIELDS = ["appid", "day", "up", "down"]
+# Store-page signals captured once per tracked game, as close to launch as possible
+# (see pipeline/fetch/signals.py for the meaning of each signal).
+PAGE_FIELDS = [
+    "appid", "captured_on", "days_after_release", "developer", "publisher", "price", "free",
+    "screenshots", "mature_screenshots", "trailers", "languages", "languages_audio",
+    "languages_subtitles", "desc_words", "desc_images", "desc_hash", "desc_simhash",
+    "short_desc_chars", "links", "feature_categories", "player_categories",
+    "controller_categories", "windows", "mac", "linux", "vr", "deck", "rating", "shot_ids",
+]  # fmt: skip
 RUN_FIELDS = [
     "date",
     "duration_s",
@@ -71,6 +81,7 @@ RUN_FIELDS = [
     "snapshots",
     "histograms",
     "histograms_pending",
+    "pages",
     "errors",
     "stop_reason",
 ]
@@ -170,6 +181,26 @@ class TrackingStore:
             for a, n, p in sorted(rows)
         ]
         _write_csv(path, SNAPSHOT_FIELDS, existing + new)
+        return len(new)
+
+    # --- launch-day store pages (one row per game, appended) --------------------------
+
+    def load_pages(self) -> dict[int, dict]:
+        out: dict[int, dict] = {}
+        for path in sorted((self.root / "pages").glob("*.csv")):
+            for r in _read_csv(path):
+                out.setdefault(int(r["appid"]), r)  # the first capture is the launch page
+        return out
+
+    def append_pages(self, day: date, rows: list[dict]) -> int:
+        """Add pages captured on `day` (rows keyed by PAGE_FIELDS), keeping earlier ones."""
+        if not rows:
+            return 0
+        path = self.root / "pages" / f"{week_key(day)}.csv"
+        existing = _read_csv(path)
+        have = {r["appid"] for r in existing}
+        new = [r for r in rows if str(r["appid"]) not in have]
+        _write_csv(path, PAGE_FIELDS, existing + sorted(new, key=lambda r: int(r["appid"])))
         return len(new)
 
     # --- exact daily counts (upsert by appid + day) ----------------------------------
