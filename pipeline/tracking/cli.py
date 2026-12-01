@@ -246,3 +246,73 @@ def unnoticed_overlay(
         f"{stats['now_noticed']:,} passed {unnoticed.THRESHOLD} reviews, {stats['added']:,} new "
         f"releases added; checked through {stats['last_checked']}"
     )
+
+
+@track_app.command("history-sample")
+def history_sample(
+    dir: Dir = DEFAULT_DIR,
+    per_quarter: Annotated[int, typer.Option(help="Games per release quarter.")] = 300,
+    first: Annotated[str, typer.Option(help="First release quarter, e.g. 2014Q1.")] = "2014Q1",
+    seed: Annotated[int, typer.Option()] = 0,
+    force: Annotated[bool, typer.Option(help="Replace an existing sample.")] = False,
+):
+    """Draw the random per-quarter sample from the main dataset (once; see history.py)."""
+    import duckdb
+
+    from pipeline.config import ANALYSIS_DB_PATH
+    from pipeline.tracking import history
+
+    if (dir / history.SAMPLE_FILE).exists() and not force:
+        console.print(f"[red]{dir / history.SAMPLE_FILE} exists;[/red] use --force to replace it.")
+        raise typer.Exit(1)
+    con = duckdb.connect(str(ANALYSIS_DB_PATH), read_only=True)
+    releases = con.execute(
+        "SELECT appid, first_release::DATE FROM games "
+        "WHERE NOT is_coming_soon AND first_release::DATE <= current_date - INTERVAL 31 DAY"
+    ).fetchall()
+    rows = history.draw_sample(releases, per_quarter, first, seed)
+    history.save_sample(dir, rows)
+    quarters = len({r["quarter"] for r in rows})
+    console.print(f"[green]Sampled {len(rows):,} games[/green] across {quarters} quarters.")
+
+
+@track_app.command("history")
+def history_fetch(
+    dir: Dir = DEFAULT_DIR,
+    budget: Annotated[
+        str | None, typer.Option("--budget", "-b", help="Stop after this long, e.g. 3h.")
+    ] = None,
+    max_requests: Annotated[int | None, typer.Option("--max-requests")] = None,
+):
+    """Fetch review histories for the sampled games. Resumable."""
+    from pipeline.tracking import history
+
+    control = RunControl(
+        budget_s=parse_duration(budget) if budget else None, max_requests=max_requests
+    )
+    with control.handle_sigint(), SteamClient(control) as client:
+        stats = history.backfill(
+            dir, client, datetime.now(UTC).date(), log=lambda m: console.print(f"  {m}")
+        )
+    console.print(
+        f"[green]Done[/green]: {stats['fetched']:,} fetched, {stats['errors']:,} errors, "
+        f"{stats['pending']:,} still to go"
+    )
+
+
+@track_app.command("history-summary")
+def history_summary(dir: Dir = DEFAULT_DIR):
+    """Per release quarter: share of sampled games with no / under 10 reviews at a fixed age."""
+    from pipeline.tracking import history
+
+    table = Table(
+        "quarter", "measured", "0 reviews (2 mo.)", "<10 (2 mo.)", "0 reviews (1 yr)",
+        "<10 (1 yr)", "median (1 yr)",
+    )  # fmt: skip
+    fmt = lambda v: "–" if v is None else f"{v}%"  # noqa: E731
+    for q in history.summarize(dir):
+        table.add_row(
+            q["quarter"], f"{q['measured']:,}", fmt(q["early_zero"]), fmt(q["early_under"]),
+            fmt(q["year_zero"]), fmt(q["year_under"]), str(q["year_median"] or "–"),
+        )  # fmt: skip
+    console.print(table)

@@ -391,9 +391,13 @@ Two kinds of "low quality", kept separate so they can be compared:
   `fetch/signals.py` reduces each page to counts and fingerprints before storing (~1.2 KB per
   game), and the build writes `game_signals`. Pre-2014-style pages use sequential screenshot
   names, so they get no screenshot fingerprints.
-- [ ] **P3.3 Fair historical comparison**: review histograms for a random sample of ~300 games per
+- [x] **P3.3 Fair historical comparison**: review histograms for a random sample of ~300 games per
   release quarter, 2014–2026 (~15,000 requests, ~7 h, run by the backfill workflow over two days),
   giving reviews in the first 30 days and first year per game (about ±3 pp per quarter).
+  *Done:* 15,577 games sampled across 52 quarters (`stp track history-sample`, seeded), fetched by
+  the backfill workflow (`stp track history`, round-robin across quarters so partial runs stay
+  balanced) into `history/reviews.csv`. Windows are calendar months (launch month + next; first 12
+  months), because older histograms are monthly. `stp track history-summary` prints the table.
 - [ ] **P3.4 Launch-day data in the tracker**: record the P3.2 signals when a game is first tracked
   (genuinely at launch), plus weekly release-cohort metrics: share with 0 and with under 10 reviews
   at days 7 and 30. Accumulates from 2026-12-18 (30 days after tracking began).
