@@ -136,3 +136,66 @@ export function toCsv(games: UnnoticedGame[]): string {
   ];
   return `${lines.join("\r\n")}\r\n`;
 }
+
+// --- genres by release year (unnoticed/genres.json) -------------------------------------
+
+export type GenreCounts = [number, number] | null; // [games, under the threshold]
+
+export interface UnnoticedGenres {
+  threshold: number;
+  as_of: string | null;
+  years: number[];
+  overall: GenreCounts[];
+  any: Record<string, GenreCounts[]>; // tag among a game's top 10
+  main: Record<string, GenreCounts[]>; // a game's most-voted tag
+}
+
+let genresPromise: Promise<UnnoticedGenres> | null = null;
+export function loadUnnoticedGenres(): Promise<UnnoticedGenres> {
+  genresPromise ??= fetch(dataUrl("unnoticed/genres.json")).then((r) => {
+    if (!r.ok) throw new Error("Genre data not found");
+    return r.json();
+  });
+  return genresPromise;
+}
+
+/** Wilson score interval for a proportion, in percent (90% by default). */
+export function wilson(n: number, k: number, z = 1.645): [number, number] {
+  if (!n) return [0, 100];
+  const p = k / n;
+  const denom = 1 + (z * z) / n;
+  const centre = (p + (z * z) / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / denom;
+  return [100 * Math.max(0, centre - half), 100 * Math.min(1, centre + half)];
+}
+
+export interface GenreRow {
+  tag: string;
+  games: number;
+  under: number;
+  share: number;
+  low: number;
+  high: number;
+  diff: number; // share minus the year's overall share, in points
+}
+
+export function rankGenres(
+  doc: UnnoticedGenres,
+  kind: "any" | "main",
+  year: number,
+  minGames = 30,
+): { overall: number | null; rows: GenreRow[] } {
+  const i = doc.years.indexOf(year);
+  const all = doc.overall[i];
+  const overall = all && all[0] ? (100 * all[1]) / all[0] : null;
+  const rows: GenreRow[] = [];
+  for (const [tag, series] of Object.entries(doc[kind])) {
+    const c = series[i];
+    if (!c || c[0] < minGames) continue;
+    const share = (100 * c[1]) / c[0];
+    const [low, high] = wilson(c[0], c[1]);
+    rows.push({ tag, games: c[0], under: c[1], share, low, high, diff: overall == null ? 0 : share - overall });
+  }
+  rows.sort((a, b) => b.share - a.share || b.games - a.games);
+  return { overall, rows };
+}

@@ -129,6 +129,7 @@ def run(db_path: Path = ANALYSIS_DB_PATH, out_dir: Path = WEB_DATA_DIR) -> dict[
 
         as_of = str(meta["build"].get("data_as_of") or "")
         unnoticed.export_base(con, out_dir / "unnoticed", as_of)
+        unnoticed.export_genres(con, out_dir / "unnoticed", as_of)
         from pipeline.export import findings
 
         (out_dir / "findings.json").write_text(

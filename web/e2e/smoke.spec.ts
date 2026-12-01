@@ -75,6 +75,14 @@ test.describe("every page loads its data", () => {
     await expect(page.locator(".unnoticed-table tbody tr").first().locator("td").nth(2)).toHaveText("0");
   });
 
+  test("unnoticed releases ranks genres by year", async ({ page }) => {
+    await page.goto("#/unnoticed?view=genres");
+    await expect(page.locator(".genre-table tbody tr").first()).toBeVisible();
+    await expect(page.locator(".genre-layout .plot svg").first()).toBeVisible();
+    await page.getByRole("tab", { name: "Main tag only" }).click();
+    await expect(page.locator(".genre-table tbody tr").first()).toBeVisible();
+  });
+
   test("findings, write-up and methodology render", async ({ page }) => {
     await page.goto("#/findings");
     await expect(page.locator(".finding").first()).toBeVisible();

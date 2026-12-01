@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_UNNOTICED_FILTERS, type UnnoticedGame, filterGames, sortGames, toCsv } from "./unnoticed";
+import {
+  DEFAULT_UNNOTICED_FILTERS,
+  type UnnoticedGame,
+  type UnnoticedGenres,
+  filterGames,
+  rankGenres,
+  sortGames,
+  toCsv,
+  wilson,
+} from "./unnoticed";
 
 const game = (appid: number, extra: Partial<UnnoticedGame> = {}): UnnoticedGame => ({
   appid,
@@ -66,5 +75,39 @@ describe("toCsv", () => {
     expect(row).toContain('"The ""Best"", Game"');
     expect(row).toContain("A; B");
     expect(row.endsWith("https://store.steampowered.com/app/7")).toBe(true);
+  });
+});
+
+describe("wilson", () => {
+  it("matches the Wilson score interval and stays inside 0-100", () => {
+    // 30 of 100 at 90% (z = 1.645): Wilson interval 23.07% to 37.98%, computed with scipy
+    const [lo, hi] = wilson(100, 30);
+    expect(lo).toBeCloseTo(23.07, 1);
+    expect(hi).toBeCloseTo(37.98, 1);
+    expect(wilson(20, 0)[0]).toBe(0);
+    expect(wilson(20, 20)[1]).toBe(100);
+  });
+});
+
+describe("rankGenres", () => {
+  const doc: UnnoticedGenres = {
+    threshold: 10,
+    as_of: "2026-12-01",
+    years: [2024, 2025],
+    overall: [[1000, 400], [1000, 500]],
+    any: { Puzzle: [[50, 40], [60, 30]], Racing: [[40, 10], [20, 19]], Tiny: [null, [5, 5]] },
+    main: {},
+  };
+
+  it("ranks genres by share within a year and skips small ones", () => {
+    const { overall, rows } = rankGenres(doc, "any", 2025, 30);
+    expect(overall).toBe(50);
+    expect(rows.map((r) => r.tag)).toEqual(["Puzzle"]); // Racing (20) and Tiny (5) are too small
+    expect(rows[0].share).toBe(50);
+    expect(rows[0].diff).toBe(0);
+    const y2024 = rankGenres(doc, "any", 2024, 30).rows;
+    expect(y2024.map((r) => [r.tag, r.share])).toEqual([["Puzzle", 80], ["Racing", 25]]);
+    expect(y2024[0].low).toBeLessThan(80);
+    expect(y2024[0].high).toBeGreaterThan(80);
   });
 });

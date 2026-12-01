@@ -223,3 +223,72 @@ def overlay(store, out: Path) -> dict:
         _write(out, cache[key])
     index = _write_index(out)
     return {**stats, "months": len(index["months"]), "last_checked": index["last_checked"]}
+
+
+FIRST_GENRE_YEAR = 2014
+
+
+def export_genres(con, out: Path, as_of: str | None, min_games: int = 10) -> dict:
+    """`unnoticed/genres.json`: per release year, games and games under the threshold for
+    each tag, counted two ways: any of a game's top-10 tags ("any") and only its most-voted
+    tag ("main"). Comparing tags within a year is fair (same-age games); comparing years
+    is not (older games have had longer), which history.py measures separately.
+    """
+    from pipeline.config import ANALYSIS
+
+    params = [list(ANALYSIS.excluded_tags), as_of or None, FIRST_GENRE_YEAR, THRESHOLD]
+    base = """
+        WITH g AS (
+            SELECT appid, year(first_release) AS year, review_count FROM games
+            WHERE NOT is_coming_soon AND first_release IS NOT NULL
+              AND first_release::DATE <= COALESCE(TRY_CAST($2 AS DATE), current_date)
+              AND year(first_release) >= $3
+        ),
+        t AS (
+            SELECT gt.appid, tg.name, gt.rank,
+                   ROW_NUMBER() OVER (PARTITION BY gt.appid ORDER BY gt.rank) AS pos
+            FROM game_tags gt JOIN tags tg USING (tagid)
+            WHERE gt.relevant AND NOT list_contains($1, tg.name)
+        )
+    """
+    years = [
+        y
+        for (y,) in con.execute(
+            base + "SELECT DISTINCT year FROM g ORDER BY 1", params[:3]
+        ).fetchall()
+    ]
+    overall = {
+        y: [n, u]
+        for y, n, u in con.execute(
+            base
+            + "SELECT year, COUNT(*), COUNT(*) FILTER (WHERE review_count < $4) FROM g GROUP BY 1",
+            params,
+        ).fetchall()
+    }
+
+    def per_tag(where: str) -> dict[str, list]:
+        table: dict[str, dict[int, list[int]]] = defaultdict(dict)
+        for name, y, n, u in con.execute(
+            base
+            + f"""SELECT t.name, g.year, COUNT(*), COUNT(*) FILTER (WHERE g.review_count < $4)
+                  FROM g JOIN t USING (appid) WHERE {where} GROUP BY 1, 2""",
+            params,
+        ).fetchall():
+            table[name][y] = [n, u]
+        return {
+            name: [by_year.get(y) for y in years]
+            for name, by_year in sorted(table.items())
+            if max(v[0] for v in by_year.values()) >= min_games  # too rare to ever show
+        }
+
+    doc = {
+        "threshold": THRESHOLD,
+        "as_of": as_of,
+        "years": years,
+        "overall": [overall.get(y) for y in years],
+        "any": per_tag("TRUE"),
+        "main": per_tag("t.pos = 1"),
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "genres.json").write_text(json.dumps(doc, separators=(",", ":")), "utf-8")
+    return doc

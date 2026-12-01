@@ -521,3 +521,45 @@ button.sort {
 .unnoticed-table td.wrap {
   min-width: 140px;
 }
+
+.page-tabs {
+  margin-bottom: 16px;
+}
+
+.genre-layout {
+  align-items: start;
+}
+
+.genre-table tr.selected td {
+  background: var(--accent-soft);
+}
+
+.share-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.share-bar .track {
+  fill: var(--surface-2);
+}
+
+.share-bar .fill {
+  fill: var(--accent);
+  opacity: 0.55;
+}
+
+.share-bar .ci {
+  stroke: var(--fg);
+  stroke-width: 1.5;
+}
+
+.share-bar .avg {
+  stroke: var(--muted);
+  stroke-dasharray: 2 2;
+}
+
+.share-value {
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+}

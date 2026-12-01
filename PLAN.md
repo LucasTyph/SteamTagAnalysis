@@ -408,10 +408,14 @@ Two kinds of "low quality", kept separate so they can be compared:
   the signals actually predict fewer reviews or lower scores before using them; split the trend by
   prolific developers and clone groups vs everyone else to see where any rise comes from. State the
   removed-games bias.
-- [ ] **P3.6 Genres**: per tag and release year, the share of games with fewer than 10 reviews,
+- [x] **P3.6 Genres**: per tag and release year, the share of games with fewer than 10 reviews,
   with game counts and intervals (tags with at least ~30 games that year). Comparing tags *within*
   a year is fair even with today's totals, since those games are the same age; comparing years uses
   the fixed-age data where the sample allows. Also by each game's most-voted tag.
+  *Done:* `unnoticed/genres.json` (games and games under 10 reviews per tag and year, by any top-10
+  tag and by main tag), shown in a "By genre" tab on Unnoticed Releases: a ranked table with 90%
+  Wilson intervals and the gap to the year's average, plus each tag's trend against all games.
+  Caveat on the page: player-added tags (Wholesome, Roguelike Deckbuilder) lean toward played games.
 
 ### C. Site
 - [x] **P3.7 "Unnoticed releases" list**: pick a month and see every game released that month that,

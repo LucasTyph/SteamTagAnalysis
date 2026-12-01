@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ErrorNote, Loading } from "../components/Loading";
+import { GenresView } from "../components/UnnoticedGenres";
 import {
   DEFAULT_UNNOTICED_FILTERS,
   type SortKey,
@@ -30,6 +31,8 @@ export function Unnoticed() {
     "Every Steam game released in a given month that still has fewer than 10 reviews, with its store-page details.",
   );
   const index = useAsync(loadUnnoticedIndex, []);
+  const [params, setParams] = useSearchParams();
+  const genres = params.get("view") === "genres";
   return (
     <section className="page">
       <header className="page-header">
@@ -40,9 +43,23 @@ export function Unnoticed() {
           <Link to="/releases">release tracker</Link>) and monthly before that.
         </p>
       </header>
-      {index.error && <ErrorNote error={index.error} />}
-      {!index.data && !index.error && <Loading label="Loading months…" />}
-      {index.data && <MonthBrowser index={index.data} />}
+      <div className="segmented page-tabs" role="tablist" aria-label="View">
+        <button type="button" role="tab" aria-selected={!genres} onClick={() => setParams({})}>
+          By month
+        </button>
+        <button type="button" role="tab" aria-selected={genres} onClick={() => setParams({ view: "genres" })}>
+          By genre
+        </button>
+      </div>
+      {genres ? (
+        <GenresView />
+      ) : (
+        <>
+          {index.error && <ErrorNote error={index.error} />}
+          {!index.data && !index.error && <Loading label="Loading months…" />}
+          {index.data && <MonthBrowser index={index.data} />}
+        </>
+      )}
     </section>
   );
 }

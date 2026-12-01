@@ -108,3 +108,20 @@ def test_overlay_applies_newer_tracker_counts(tmp_path):
     assert stats["added"] == 2 and stats["now_noticed"] == 2
     index = json.loads((out / "index.json").read_text("utf-8"))
     assert index["last_checked"] == "2026-12-05" and index["months"][-1] == ["2026-12", 2, 1]
+
+
+def test_export_genres_counts_tags_per_year_two_ways(tmp_path):
+    con = analysis_db()
+    con.execute("ALTER TABLE game_tags ADD COLUMN relevant BOOLEAN DEFAULT true")
+    con.execute(
+        "INSERT INTO game_tags VALUES "
+        "(3, 1, 1, true), (4, 3, 1, true), (5, 3, 1, true), (5, 1, 2, true)"
+    )
+    doc = unnoticed.export_genres(con, tmp_path, "2026-11-30", min_games=1)
+    assert doc["years"] == [2026]  # nothing from 2027
+    assert doc["overall"] == [[5, 4]]  # games 1-5; only Noticed Game has 10+ reviews
+    # Puzzle: games 1 (top tag), 3 (top tag, noticed) and 5 (second tag, after Casual)
+    assert doc["any"]["Puzzle"] == [[3, 2]] and doc["main"]["Puzzle"] == [[2, 1]]
+    # Casual: game 1 (second tag), 4 and 5 (top tag)
+    assert doc["any"]["Casual"] == [[3, 3]] and doc["main"]["Casual"] == [[2, 2]]
+    assert json.loads((tmp_path / "genres.json").read_text("utf-8")) == doc
