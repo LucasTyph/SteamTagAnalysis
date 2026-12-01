@@ -1,33 +1,33 @@
 {
   "build": {
-    "built_at": "2026-11-20T02:15:45.285093+00:00",
+    "built_at": "2026-12-01T01:26:01.967215+00:00",
     "min_reviews": 20,
     "tag_max_rank": 10,
     "tag_min_share": null,
-    "studio_groups": 155,
-    "grouped_devs": 489,
-    "data_as_of": "2026-11-18",
-    "launch_dates": 5044,
-    "launch_corrected": 450
+    "studio_groups": 368,
+    "grouped_devs": 929,
+    "data_as_of": "2026-12-01",
+    "launch_dates": 59838,
+    "launch_corrected": 2028
   },
   "analysis": {
-    "analyzed_at": "2026-11-20T02:18:03.476354+00:00",
-    "n_games": 59853,
-    "prior_alpha": 5.577367944295471,
-    "prior_beta": 1.5305445015167478,
+    "analyzed_at": "2026-12-01T01:28:50.475689+00:00",
+    "n_games": 60437,
+    "prior_alpha": 5.585031660033979,
+    "prior_beta": 1.5251324568345082,
     "ridge_alpha": 10,
-    "r2": 0.3060559848752955,
-    "cv_r2": 0.2955463017407425,
+    "r2": 0.30936640147667005,
+    "cv_r2": 0.29860519032900223,
     "min_support": 15,
     "min_devs": 5,
     "ci_level": 0.9,
     "synonym_threshold": 0.5,
     "n": 60,
-    "planted_pp": 5.263119928309438,
-    "recovery_median": 0.9944685866778586,
-    "recovery_p10": 0.9631358403331797,
-    "shared_recovery_median": 0.8427739502767276,
-    "shared_recovery_p10": 0.5837240980835549
+    "planted_pp": 5.119697619590258,
+    "recovery_median": 0.988489391655321,
+    "recovery_p10": 0.9335440386577347,
+    "shared_recovery_median": 0.8094846228565099,
+    "shared_recovery_p10": 0.6033665945037917
   },
   "excluded_tags": [
     "Utilities",
@@ -43,11 +43,11 @@
     "Accounting"
   ],
   "counts": {
-    "games": 59853,
-    "developers": 35713,
+    "games": 60437,
+    "developers": 36130,
     "tags": 420,
-    "pairs": 17262,
-    "triples": 71513,
+    "pairs": 17396,
+    "triples": 72399,
     "timeline_games": 4999
   }
 }

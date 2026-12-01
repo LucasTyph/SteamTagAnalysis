@@ -251,7 +251,11 @@ def fetch_all(
     budget: Budget = None,
     max_requests: MaxRequests = None,
 ):
-    """Run every stage in order: applist → taglist → items → basic. Resumable."""
+    """Run every stage in order: applist → taglist → items. Resumable.
+
+    Items now include developers and publishers for every game, so the separate
+    `basic` stage is no longer part of a full fetch.
+    """
     conn = db.connect()
     control = _control(budget, max_requests)
     with control.handle_sigint(), SteamClient(control) as client:
@@ -259,10 +263,7 @@ def fetch_all(
             return
         n = taglist.run(conn, client)
         console.print(f"{n:,} tags cached.")
-        if _run_getitems(conn, client, batch_size):
-            return
-        _queue_basic(conn)
-        _run_getitems(conn, client, batch_size, items.BASIC_KIND)
+        _run_getitems(conn, client, batch_size)
 
 
 # --- build --------------------------------------------------------------------

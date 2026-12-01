@@ -1,7 +1,11 @@
 """GetItems stages (IStoreBrowseService/GetItems, many app IDs per request).
 
-- `items`: tags (with weights), review summary, release date and price — every game
-- `basic`: developers, publishers, franchises — games with enough reviews only
+- `items`: every game's tags (with weights), review summary, release date, price,
+  developers and publishers, plus the store page's signals (screenshots, trailers,
+  languages, description...). Heavy page parts are reduced to numbers before storing
+  (see signals.py), so a stored item stays small.
+- `basic`: developers and publishers only. Superseded by `items` (which now includes
+  them for every game); kept so older caches still build.
 
 Jobs are per app, so batch size can change between runs without losing state.
 Each app's slice of the response is stored as its own raw row.
@@ -17,6 +21,7 @@ from pipeline.config import FETCH
 from pipeline.db import put_raw, transaction
 from pipeline.fetch import jobs
 from pipeline.fetch.client import FetchError, SteamClient, Stopped
+from pipeline.fetch.signals import slim
 
 KIND = "items"
 BASIC_KIND = "basic"
@@ -28,7 +33,15 @@ DATA_REQUESTS = {
         "include_tag_count": 20,
         "include_reviews": True,
         "include_release": True,
-        "include_basic_info": False,
+        "include_basic_info": True,
+        # Store-page signals (P3.2), reduced to numbers in signals.slim().
+        "include_screenshots": True,
+        "include_trailers": True,
+        "include_ratings": True,
+        "include_full_description": True,
+        "include_supported_languages": True,
+        "include_platforms": True,
+        "include_links": True,
     },
     BASIC_KIND: {"include_basic_info": True},
 }
@@ -88,7 +101,8 @@ def run(
             for appid in appids:
                 # Store a marker for apps Steam didn't return, so they aren't retried forever
                 # and the build step can tell "missing" from "never fetched".
-                put_raw(conn, kind, str(appid), status, by_id.get(appid, {"missing": True}))
+                item = by_id.get(appid, {"missing": True})
+                put_raw(conn, kind, str(appid), status, slim(item) if kind == KIND else item)
             jobs.mark_done(conn, kind, keys)
         if on_batch:
             on_batch(len(keys))

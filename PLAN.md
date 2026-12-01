@@ -375,13 +375,22 @@ Two kinds of "low quality", kept separate so they can be compared:
 - **Effort**: signals from the store page (below).
 
 ### A. Data
-- [ ] **P3.1 Developer and publisher for every released game**, not only those with 20+ reviews
+- [x] **P3.1 Developer and publisher for every released game**, not only those with 20+ reviews
   (~700 batched GetItems requests, ~12 min), and studio grouping over the whole catalogue. Part
   of the monthly refresh. Enables "releases per developer per year" (prolific mills).
-- [ ] **P3.2 Store-page signals for every game**: screenshot and trailer counts, languages,
+  *Done:* the items request now includes them (no separate stage): 140,640 of 140,815 released
+  games. Grouping runs over every released game, with a new **copy** rule (shared description,
+  exact or by SimHash, or 2+ identical screenshots). At catalogue scale the publisher rule chained
+  labels (BFG, 8floor, Kagura) into 80-account groups, so it now skips publishers whose small games
+  come from more than 8 developer accounts: 929 accounts → 368 groups.
+- [x] **P3.2 Store-page signals for every game**: screenshot and trailer counts, languages,
   description length, feature categories (achievements, cards, controller), Steam Deck status,
   website/social links, age-rating descriptors. Same batched endpoint (~1,000 requests, ~20 min),
   stored as a compact table, refreshed monthly. Caveat: today's page, not the launch page.
+  *Done:* fetched with the same items requests (~25 min for 201k apps, ~0.5 s more per batch);
+  `fetch/signals.py` reduces each page to counts and fingerprints before storing (~1.2 KB per
+  game), and the build writes `game_signals`. Pre-2014-style pages use sequential screenshot
+  names, so they get no screenshot fingerprints.
 - [ ] **P3.3 Fair historical comparison**: review histograms for a random sample of ~300 games per
   release quarter, 2014–2026 (~15,000 requests, ~7 h, run by the backfill workflow over two days),
   giving reviews in the first 30 days and first year per game (about ±3 pp per quarter).

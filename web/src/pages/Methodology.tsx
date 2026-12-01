@@ -139,7 +139,9 @@ export function Methodology() {
           developer name each time. Developers are grouped when two of their games have near-identical tags, came out
           close together, and share a publisher (small games only), a near-identical title (&ldquo;Hentai Girl
           Karen&rdquo; / &ldquo;Hentai Girl Linda&rdquo;), or are both shells named after the game (a wave of Chinese
-          &ldquo;传奇&rdquo; MMO clones). That merged {fmtInt(Number(b.grouped_devs))} developer accounts into{" "}
+          &ldquo;传奇&rdquo; MMO clones). Store pages that reuse another developer&apos;s description or screenshots
+          are grouped outright. This runs over every released game, so the small games of a mill link its accounts
+          too. That merged {fmtInt(Number(b.grouped_devs))} developer accounts into{" "}
           {fmtInt(Number(b.studio_groups))} groups. It errs toward merging: a wrong merge only widens a confidence
           interval, while a missed clone series can fake a hidden gem.
         </li>

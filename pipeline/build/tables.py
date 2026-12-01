@@ -161,13 +161,21 @@ def run(
 
     games: list[GameRow] = []
     tags: list[TagRow] = []
+    by_app: dict[int, dict] = {}  # developer info, from items (every game) or old `basic` rows
+    signals: list[dict] = []
     for _, item in db.iter_raw(sqlite_conn, "items"):
         parsed = parse_item(item, cfg)
         if parsed:
             games.append(parsed[0])
             tags.extend(parsed[1])
-
-    creators = [c for _, item in db.iter_raw(sqlite_conn, "basic") if (c := parse_basic(item))]
+            if item.get("basic_info") and (c := parse_basic(item)):
+                by_app[c["appid"]] = c
+            if item.get("_signals"):
+                signals.append({"appid": parsed[0].appid, **item["_signals"]})
+    for _, item in db.iter_raw(sqlite_conn, "basic"):
+        if (c := parse_basic(item)) and c["appid"] not in by_app:
+            by_app[c["appid"]] = c
+    creators = list(by_app.values())
 
     from pipeline.build import timelines
 
@@ -227,6 +235,7 @@ def run(
         )
         _apply_launch_dates(con, first_reviews)
         con.execute("CREATE TABLE game_tags AS SELECT * FROM tags_arrow ORDER BY appid, rank")
+        _signals_table(con, signals)
         studio = _group_studios(con, cfg)
         con.execute(
             """
@@ -294,6 +303,7 @@ def run(
             "game_tags": len(tags),
             "tags": len(tag_names),
             "with_developer": sum(1 for c in creators if c["dev_key"]),
+            "with_signals": len(signals),
             "timeline_games": len({r[0] for r in monthly}),
             "studio_links": studio["links"],
             "studio_groups": studio["groups"],
@@ -362,7 +372,8 @@ def _apply_launch_dates(con, first_reviews: dict[int, date]) -> None:
 
 
 def _group_studios(con, cfg: BuildConfig) -> dict[str, int]:
-    """Merge developer keys that look like one clone operation (see studios.py).
+    """Merge developer keys that look like one clone operation (see studios.py), across
+    every released game, so small games' developers are grouped too.
 
     `dev_key` becomes the studio-group key that every statistic clusters on; the
     original is kept as `dev_key_raw`, and the links behind each merge go to
@@ -376,19 +387,32 @@ def _group_studios(con, cfg: BuildConfig) -> dict[str, int]:
     for appid, tagid, rank in con.execute(
         """
         SELECT gt.appid, gt.tagid, gt.rank FROM game_tags gt JOIN games g USING (appid)
-        WHERE gt.relevant AND g.review_count >= ?
-        """,
-        [cfg.min_reviews],
+        WHERE gt.relevant AND NOT g.is_coming_soon
+        """
     ).fetchall():
         tags[appid][tagid] = cfg.tag_max_rank + 1 - rank
     games = [
-        studios.Game(a, name, dev, pub, key, released, n, tags.get(a, {}))
-        for a, name, dev, pub, key, released, n in con.execute(
+        studios.Game(
+            a,
+            name,
+            dev,
+            pub,
+            key,
+            released,
+            n,
+            tags.get(a, {}),
+            words or 0,
+            dhash,
+            simhash,
+            tuple(shots or ()),
+        )
+        for a, name, dev, pub, key, released, n, words, dhash, simhash, shots in con.execute(
             """
-            SELECT appid, name, developer, publisher, dev_key, first_release::DATE, review_count
-            FROM games WHERE review_count >= ? ORDER BY appid
-            """,
-            [cfg.min_reviews],
+            SELECT g.appid, g.name, g.developer, g.publisher, g.dev_key, g.first_release::DATE,
+                   g.review_count, s.desc_words, s.desc_hash, s.desc_simhash, s.shot_ids
+            FROM games g LEFT JOIN game_signals s USING (appid)
+            WHERE NOT g.is_coming_soon ORDER BY g.appid
+            """
         ).fetchall()
     ]
     links = studios.find_links(games)
@@ -419,3 +443,29 @@ def _group_studios(con, cfg: BuildConfig) -> dict[str, int]:
         sizes[studio] += 1
     merged = [n for n in sizes.values() if n > 1]
     return {"links": len(links), "groups": len(merged), "grouped_devs": sum(merged)}
+
+
+SIGNAL_LISTS = ("feature_categories", "player_categories", "controller_categories", "shot_ids")
+
+
+def _signals_table(con, signals: list[dict]) -> None:
+    """`game_signals`: one row of store-page signals per game (see fetch/signals.py)."""
+    import pyarrow as pa
+
+    from pipeline.fetch.signals import compute
+
+    cols = ["appid", *compute({})]
+    types = {
+        "appid": pa.int64(),
+        "desc_hash": pa.string(),
+        "desc_simhash": pa.int64(),
+        "rating": pa.string(),
+        "deck": pa.int8(),
+        **{k: pa.list_(pa.int64()) for k in SIGNAL_LISTS if k != "shot_ids"},
+        "shot_ids": pa.list_(pa.string()),
+        **{k: pa.bool_() for k in ("windows", "mac", "linux", "vr")},
+    }
+    sig_arrow = pa.table(  # noqa: F841 — referenced by DuckDB SQL
+        {c: pa.array([r.get(c) for r in signals], type=types.get(c, pa.int32())) for c in cols}
+    )
+    con.execute("CREATE TABLE game_signals AS SELECT * FROM sig_arrow ORDER BY appid")

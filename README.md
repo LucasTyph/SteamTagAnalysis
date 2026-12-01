@@ -74,7 +74,7 @@ cp .env.example .env                                  # add a free Steam Web API
 ```
 
 ```bash
-stp fetch all --budget 30m      # app list → tag list → store details → developers (resumable)
+stp fetch all --budget 30m      # app list → tag list → store details, developers and page signals (resumable)
 stp fetch timelines --top 5000 # review history + announcements for the top 5,000 games
 stp status                      # progress per stage
 stp build && stp analyze && stp export
