@@ -40,6 +40,8 @@ jobs:
           cache: pip
       - run: pip install -e .
       - run: stp track export --dir tracking-data --out web/public/data/releases
+      # Latest daily review counts on top of the monthly unnoticed-releases files.
+      - run: stp track unnoticed --dir tracking-data
 
       - uses: actions/setup-node@v7
         with:

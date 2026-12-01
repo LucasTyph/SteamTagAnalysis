@@ -228,3 +228,21 @@ def launch_seed(dir: Dir = DEFAULT_DIR):
     )
     n = launch.seed_from_histograms(dir, bodies)
     console.print(f"[green]Added {n:,} dates[/green] to {dir / launch.FILE}")
+
+
+@track_app.command("unnoticed")
+def unnoticed_overlay(
+    dir: Dir = DEFAULT_DIR,
+    data: Annotated[
+        Path, typer.Option(help="The exported unnoticed/ folder to update in place.")
+    ] = ROOT / "web" / "public" / "data" / "unnoticed",
+):
+    """Apply the tracker's latest review counts to the unnoticed-releases files."""
+    from pipeline.export import unnoticed
+
+    stats = unnoticed.overlay(TrackingStore(dir), data)
+    console.print(
+        f"[green]Updated[/green] {data}: {stats['updated']:,} games re-counted, "
+        f"{stats['now_noticed']:,} passed {unnoticed.THRESHOLD} reviews, {stats['added']:,} new "
+        f"releases added; checked through {stats['last_checked']}"
+    )

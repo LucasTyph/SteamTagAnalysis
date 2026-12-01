@@ -410,13 +410,16 @@ Two kinds of "low quality", kept separate so they can be compared:
   the fixed-age data where the sample allows. Also by each game's most-voted tag.
 
 ### C. Site
-- [ ] **P3.7 "Unnoticed releases" list**: pick a month and see every game released that month that,
+- [x] **P3.7 "Unnoticed releases" list**: pick a month and see every game released that month that,
   as of the last check, has fewer than 10 reviews (including zero). Columns: name (linked to
   Steam), release date, reviews, % positive, price, top tags, developer, store-page signals, and when
   it was last checked; sortable and filterable (tag, price, free, has trailer, languages) with a
   name search, and a CSV download for your own review. Data: the monthly dataset for all years,
   overlaid with the tracker's daily snapshots for the last 365 days so recent months are current.
   About 60k rows in all: one Parquet file queried with DuckDB in the browser.
+  *Done differently:* one JSON file per month instead (the largest is ~210 KB gzipped, no DuckDB
+  needed), written by `stp export` and updated at every deploy by `stp track unnoticed` with the
+  tracker's latest counts. On the site at `#/unnoticed`, linked from New Releases.
 - [ ] **P3.8 Charts and write-up**: on the New Releases page (or its own page), the monthly trend,
   a genre × year heatmap of the share with under 10 reviews, and the composition split; a Findings
   entry; and a note in the write-up once the data supports a conclusion.

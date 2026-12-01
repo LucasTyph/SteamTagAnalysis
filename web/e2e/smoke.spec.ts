@@ -65,6 +65,16 @@ test.describe("every page loads its data", () => {
     await expect(page.locator(".plot svg").first()).toBeVisible();
   });
 
+  test("unnoticed releases lists a month and filters it", async ({ page }) => {
+    await page.goto("#/unnoticed");
+    await expect(page.locator(".unnoticed-summary")).toContainText(/of [\d,]+ games released in \w+ \d{4}/);
+    await expect(page.locator(".unnoticed-table tbody tr").first()).toBeVisible();
+    await page.getByRole("button", { name: "← Earlier" }).click();
+    await expect(page).toHaveURL(/month=\d{4}-\d{2}/);
+    await page.getByLabel("No reviews at all").check();
+    await expect(page.locator(".unnoticed-table tbody tr").first().locator("td").nth(2)).toHaveText("0");
+  });
+
   test("findings, write-up and methodology render", async ({ page }) => {
     await page.goto("#/findings");
     await expect(page.locator(".finding").first()).toBeVisible();

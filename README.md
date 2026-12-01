@@ -10,6 +10,7 @@ games and 120M reviews, and a static website that queries the results in the bro
 > · [Game Lookup](https://lucastyph.github.io/SteamTagAnalysis/#/games/1145360)
 > · [Review Timelines](https://lucastyph.github.io/SteamTagAnalysis/#/timelines?games=275850)
 > · [New Releases](https://lucastyph.github.io/SteamTagAnalysis/#/releases)
+> · [Unnoticed Releases](https://lucastyph.github.io/SteamTagAnalysis/#/unnoticed)
 > · [Findings](https://lucastyph.github.io/SteamTagAnalysis/#/findings)
 > · [Write-up](https://lucastyph.github.io/SteamTagAnalysis/#/writeup)
 > · [Methodology](https://lucastyph.github.io/SteamTagAnalysis/#/methodology)

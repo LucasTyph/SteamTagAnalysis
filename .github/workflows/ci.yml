@@ -35,7 +35,10 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -e . && stp track export --dir tracking-data --out web/public/data/releases
+      - run: |
+          pip install -e .
+          stp track export --dir tracking-data --out web/public/data/releases
+          stp track unnoticed --dir tracking-data
         working-directory: .
 
       - uses: actions/setup-node@v7

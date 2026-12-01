@@ -9,6 +9,7 @@
 - timelines/index.json        one summary row per timeline game
 - timelines/<appid>.json      monthly history, turning points, announcements (lazy-loaded)
 - timelines/tag_curves.json   average trajectory by primary tag
+- unnoticed/<YYYY-MM>.json    games released that month with under 10 reviews (see unnoticed.py)
 
 Developer keys (studio groups, see build/studios.py) are replaced by small integer
 IDs, so the browser can still cluster by developer for arbitrary combos without
@@ -124,6 +125,10 @@ def run(db_path: Path = ANALYSIS_DB_PATH, out_dir: Path = WEB_DATA_DIR) -> dict[
         }
         (out_dir / "meta.json").write_text(json.dumps(meta, indent=2, default=str), "utf-8")
         _export_timelines(con, out_dir / "timelines")
+        from pipeline.export import unnoticed
+
+        as_of = str(meta["build"].get("data_as_of") or "")
+        unnoticed.export_base(con, out_dir / "unnoticed", as_of)
         from pipeline.export import findings
 
         (out_dir / "findings.json").write_text(

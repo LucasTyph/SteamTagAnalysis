@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { SteamButton } from "../components/SteamButton";
 import { ErrorNote, Loading } from "../components/Loading";
 import {
@@ -71,6 +71,10 @@ function ReleasesView({ d }: { d: ReleasesData }) {
           Every game released on Steam, followed day by day for its first year: how many reviews it collects and how its
           positive share moves. Updated daily since {fmtDate(meta.tracking_since)}; games released up to 30 days
           before that have their history from day one.
+        </p>
+        <p>
+          <Link to="/unnoticed">Browse unnoticed releases by month →</Link>{" "}
+          <span className="muted">every game still under 10 reviews, with its store-page details and a CSV download</span>
         </p>
       </header>
 

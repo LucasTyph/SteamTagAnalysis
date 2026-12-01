@@ -473,3 +473,51 @@ a.chip:hover {
 .home-writeup {
   margin: 20px 0 0;
 }
+
+/* --- unnoticed releases --- */
+.unnoticed-months {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.unnoticed-months .button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.unnoticed-summary {
+  margin: 4px 0 14px;
+}
+
+.filters input[type="search"] {
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  min-width: 180px;
+}
+
+.badge.warn {
+  background: var(--neg-soft);
+  color: var(--neg);
+}
+
+button.sort {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.unnoticed-table td {
+  vertical-align: top;
+}
+
+.unnoticed-table td.wrap {
+  min-width: 140px;
+}
