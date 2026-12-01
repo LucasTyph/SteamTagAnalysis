@@ -356,3 +356,61 @@ first group protects the tracker, which can't recover days it misses.
   24 Vitest unit tests (CIs, formatting, timeline windows, URL state, tag pull, and the Explorer's
   precomputed-vs-live choice against a mocked DuckDB) and an 8-page Playwright smoke test on the
   production build that fails on any console error. Both run in CI.
+
+---
+
+# Phase 3 — Is Steam filling up with low-effort games? (planned 2026-11-30)
+
+Question: has the share of releases that go unnoticed or look low-effort risen, which genres
+are most affected, and which games are they? A first look at the existing data shows the
+share of games with fewer than 10 reviews rising from 15% (2016) to 50% (2025), but that
+compares review totals *today*, so older games had years more to collect them. Three more
+gaps: games removed from Steam are missing (making older years look cleaner); we store no
+store-page quality signals; and developer info exists only for games with 20+ reviews, so
+every small game counts as its own developer.
+
+Two kinds of "low quality", kept separate so they can be compared:
+- **Outcome**: *unnoticed* = fewer than 10 reviews at a fixed age (30 days, 1 year);
+  *poorly received* = under 60% positive once it has 10+ reviews.
+- **Effort**: signals from the store page (below).
+
+### A. Data
+- [ ] **P3.1 Developer and publisher for every released game**, not only those with 20+ reviews
+  (~700 batched GetItems requests, ~12 min), and studio grouping over the whole catalogue. Part
+  of the monthly refresh. Enables "releases per developer per year" (prolific mills).
+- [ ] **P3.2 Store-page signals for every game**: screenshot and trailer counts, languages,
+  description length, feature categories (achievements, cards, controller), Steam Deck status,
+  website/social links, age-rating descriptors. Same batched endpoint (~1,000 requests, ~20 min),
+  stored as a compact table, refreshed monthly. Caveat: today's page, not the launch page.
+- [ ] **P3.3 Fair historical comparison**: review histograms for a random sample of ~300 games per
+  release quarter, 2014–2026 (~15,000 requests, ~7 h, run by the backfill workflow over two days),
+  giving reviews in the first 30 days and first year per game (about ±3 pp per quarter).
+- [ ] **P3.4 Launch-day data in the tracker**: record the P3.2 signals when a game is first tracked
+  (genuinely at launch), plus weekly release-cohort metrics: share with 0 and with under 10 reviews
+  at days 7 and 30. Accumulates from 2026-12-18 (30 days after tracking began).
+
+### B. Analysis
+- [ ] **P3.5 The trend**: per release month, releases, share unnoticed at a fixed age (P3.3, then
+  P3.4 going forward), share poorly received, and share with several low-effort signals. Check that
+  the signals actually predict fewer reviews or lower scores before using them; split the trend by
+  prolific developers and clone groups vs everyone else to see where any rise comes from. State the
+  removed-games bias.
+- [ ] **P3.6 Genres**: per tag and release year, the share of games with fewer than 10 reviews,
+  with game counts and intervals (tags with at least ~30 games that year). Comparing tags *within*
+  a year is fair even with today's totals, since those games are the same age; comparing years uses
+  the fixed-age data where the sample allows. Also by each game's most-voted tag.
+
+### C. Site
+- [ ] **P3.7 "Unnoticed releases" list**: pick a month and see every game released that month that,
+  as of the last check, has fewer than 10 reviews (including zero). Columns: name (linked to
+  Steam), release date, reviews, % positive, price, top tags, developer, store-page signals, and when
+  it was last checked; sortable and filterable (tag, price, free, has trailer, languages) with a
+  name search, and a CSV download for your own review. Data: the monthly dataset for all years,
+  overlaid with the tracker's daily snapshots for the last 365 days so recent months are current.
+  About 60k rows in all: one Parquet file queried with DuckDB in the browser.
+- [ ] **P3.8 Charts and write-up**: on the New Releases page (or its own page), the monthly trend,
+  a genre × year heatmap of the share with under 10 reviews, and the composition split; a Findings
+  entry; and a note in the write-up once the data supports a conclusion.
+
+Order: P3.1 and P3.2 first (they feed everything and need ~30 min of fetching), then P3.7 (useful on
+its own straight away), P3.3, P3.6, P3.5, P3.4, P3.8.
