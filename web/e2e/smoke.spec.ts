@@ -83,6 +83,13 @@ test.describe("every page loads its data", () => {
     await expect(page.locator(".genre-table tbody tr").first()).toBeVisible();
   });
 
+  test("unnoticed releases explains signals and trends", async ({ page }) => {
+    await page.goto("#/unnoticed?view=signals");
+    await expect(page.locator(".bar-list li")).toHaveCount(6);
+    await expect(page.getByRole("heading", { name: "Each signal on its own" })).toBeVisible();
+    await expect(page.locator(".plot svg").first()).toBeVisible();
+  });
+
   test("findings, write-up and methodology render", async ({ page }) => {
     await page.goto("#/findings");
     await expect(page.locator(".finding").first()).toBeVisible();

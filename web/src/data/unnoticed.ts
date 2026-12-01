@@ -199,3 +199,54 @@ export function rankGenres(
   rows.sort((a, b) => b.share - a.share || b.games - a.games);
   return { overall, rows };
 }
+
+// --- signals and trends (unnoticed/quality.json) ---------------------------------------
+
+export interface QualitySignal {
+  key: string;
+  label: string;
+  share: number | null;
+  games: number;
+  unnoticed_with: number | null;
+  unnoticed_without: number | null;
+  unnoticed_gap: number | null;
+  unnoticed_adjusted: number | null;
+  poor_with: number | null;
+  poor_without: number | null;
+  poor_gap: number | null;
+  poor_adjusted: number | null;
+  effort: boolean;
+}
+
+interface QualityGroup {
+  share_of_releases: number | null;
+  share_of_unnoticed: number | null;
+  unnoticed: number | null;
+}
+
+export interface UnnoticedQuality {
+  as_of: string | null;
+  unnoticed_below: number;
+  poor_below: number;
+  validation: { from_year: number; min_age_days: number; games: number; rated_games: number };
+  effort_signals: string[];
+  signals: QualitySignal[];
+  effort: { lacking: number; games: number; share: number | null; unnoticed: number | null; poor: number | null }[];
+  years: {
+    year: number;
+    releases: number;
+    unnoticed: number | null;
+    signals: Record<string, number | null>;
+    effort_3plus: number | null;
+    groups: { clone_group: QualityGroup; prolific: QualityGroup; other: QualityGroup };
+  }[];
+}
+
+let qualityPromise: Promise<UnnoticedQuality> | null = null;
+export function loadUnnoticedQuality(): Promise<UnnoticedQuality> {
+  qualityPromise ??= fetch(dataUrl("unnoticed/quality.json")).then((r) => {
+    if (!r.ok) throw new Error("Signal data not found");
+    return r.json();
+  });
+  return qualityPromise;
+}

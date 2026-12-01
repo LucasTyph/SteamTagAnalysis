@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ErrorNote, Loading } from "../components/Loading";
 import { GenresView } from "../components/UnnoticedGenres";
+import { QualityView } from "../components/UnnoticedQuality";
 import {
   DEFAULT_UNNOTICED_FILTERS,
   type SortKey,
@@ -32,7 +33,9 @@ export function Unnoticed() {
   );
   const index = useAsync(loadUnnoticedIndex, []);
   const [params, setParams] = useSearchParams();
-  const genres = params.get("view") === "genres";
+  const view = params.get("view");
+  const genres = view === "genres";
+  const signals = view === "signals";
   return (
     <section className="page">
       <header className="page-header">
@@ -44,14 +47,19 @@ export function Unnoticed() {
         </p>
       </header>
       <div className="segmented page-tabs" role="tablist" aria-label="View">
-        <button type="button" role="tab" aria-selected={!genres} onClick={() => setParams({})}>
+        <button type="button" role="tab" aria-selected={!genres && !signals} onClick={() => setParams({})}>
           By month
         </button>
         <button type="button" role="tab" aria-selected={genres} onClick={() => setParams({ view: "genres" })}>
           By genre
         </button>
+        <button type="button" role="tab" aria-selected={signals} onClick={() => setParams({ view: "signals" })}>
+          Signals &amp; trends
+        </button>
       </div>
-      {genres ? (
+      {signals ? (
+        <QualityView />
+      ) : genres ? (
         <GenresView />
       ) : (
         <>

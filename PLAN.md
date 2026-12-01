@@ -414,6 +414,12 @@ Two kinds of "low quality", kept separate so they can be compared:
   the signals actually predict fewer reviews or lower scores before using them; split the trend by
   prolific developers and clone groups vs everyone else to see where any rise comes from. State the
   removed-games bias.
+  *Part done (2026-12-01):* `unnoticed/quality.json` and a "Signals & trends" tab. Five page signals
+  stack (19% unnoticed with none, 72% with all five); adjusted gaps: no achievements +18 pts, one
+  language +17, no links +10, minimum screenshots +10, free to play -36. Low-effort pages peaked in
+  2018 (48% of releases) and fell to 29% in 2025 while the unnoticed share kept rising, and ~90% of
+  unnoticed games come from neither clone groups nor prolific developers: so far it looks like a
+  crowded store, not a shovelware flood. Still to do: the fixed-age trend once P3.3 completes.
 - [x] **P3.6 Genres**: per tag and release year, the share of games with fewer than 10 reviews,
   with game counts and intervals (tags with at least ~30 games that year). Comparing tags *within*
   a year is fair even with today's totals, since those games are the same age; comparing years uses
