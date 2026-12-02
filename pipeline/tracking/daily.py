@@ -345,15 +345,20 @@ def run_daily(
         log(f"snapshot: {stats['snapshots']:,} of {len(tracked):,} tracked games")
         store.save_catalog(catalog)
 
-        # 3b. Launch-day store pages: once per game, from the items fetched above.
-        have = set(store.load_pages())
-        pages = [
-            row
-            for a in tracked
-            if a not in have and (row := page_row(catalog[a], fetched.get(a) or {}, today))
-        ]
-        stats["pages"] = store.append_pages(today, pages)
-        log(f"store pages: {stats['pages']:,} captured")
+        # 3b. Launch-day store pages: once per game, from the items fetched above. An extra:
+        # if it fails, log it and carry on, so it can never block the daily counts below.
+        try:
+            have = set(store.load_pages())
+            pages = [
+                row
+                for a in tracked
+                if a not in have and (row := page_row(catalog[a], fetched.get(a) or {}, today))
+            ]
+            stats["pages"] = store.append_pages(today, pages)
+            log(f"store pages: {stats['pages']:,} captured")
+        except Exception as e:  # noqa: BLE001 — any failure here must not stop tracking
+            stats["errors"] += 1
+            log(f"store pages failed (tracking continues): {type(e).__name__}: {e}")
 
         # 4. Exact daily counts, oldest first.
         due_h = sorted(

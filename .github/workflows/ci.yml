@@ -17,6 +17,19 @@ jobs:
       - run: ruff check .
       - run: pytest -q
 
+  # The scheduled tracker and backfill workflows install only the base dependencies
+  # (`pip install -e .`), so run their tests that way too: an import from the analysis
+  # extras would otherwise only fail in production.
+  tracker-base-deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e . pytest
+      - run: pytest -q tests/test_tracking.py tests/test_launch.py tests/test_history.py tests/test_signals.py
+
   web:
     runs-on: ubuntu-latest
     defaults:
