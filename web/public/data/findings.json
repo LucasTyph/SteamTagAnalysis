@@ -22,27 +22,27 @@
   },
   {
    "year": 2014,
-   "games": 1466,
+   "games": 1468,
    "score": 73.3
   },
   {
    "year": 2015,
-   "games": 2047,
+   "games": 2046,
    "score": 73.5
   },
   {
    "year": 2016,
-   "games": 2989,
+   "games": 2988,
    "score": 75.1
   },
   {
    "year": 2017,
-   "games": 3467,
+   "games": 3466,
    "score": 75.1
   },
   {
    "year": 2018,
-   "games": 3736,
+   "games": 3733,
    "score": 75.7
   },
   {
@@ -52,12 +52,12 @@
   },
   {
    "year": 2020,
-   "games": 4277,
+   "games": 4276,
    "score": 78.8
   },
   {
    "year": 2021,
-   "games": 4714,
+   "games": 4715,
    "score": 79.5
   },
   {
@@ -72,40 +72,40 @@
   },
   {
    "year": 2024,
-   "games": 7016,
+   "games": 7014,
    "score": 79.8
   },
   {
    "year": 2025,
-   "games": 7265,
+   "games": 7269,
    "score": 81.3
   },
   {
    "year": 2026,
-   "games": 7561,
+   "games": 7651,
    "score": 81.8
   }
  ],
  "size_buckets": [
   {
    "label": "20\u201399",
-   "games": 31217,
+   "games": 31262,
    "score": 77.1
   },
   {
    "label": "100\u2013999",
-   "games": 20697,
+   "games": 20724,
    "score": 79.0
   },
   {
    "label": "1k\u201310k",
-   "games": 6713,
+   "games": 6725,
    "score": 83.3
   },
   {
    "label": "10k+",
-   "games": 1810,
-   "score": 85.3
+   "games": 1815,
+   "score": 85.4
   }
  ],
  "tags_best": [
@@ -114,86 +114,86 @@
    "n_games": 291,
    "n_devs": 243,
    "mean_score": 89.8,
-   "coef": 0.424
+   "coef": 0.421
   },
   {
    "name": "Traditional Roguelike",
    "n_games": 119,
    "n_devs": 110,
    "mean_score": 84.5,
-   "coef": 0.324
+   "coef": 0.323
   },
   {
    "name": "Faith",
-   "n_games": 176,
-   "n_devs": 137,
+   "n_games": 178,
+   "n_devs": 139,
    "mean_score": 86.3,
-   "coef": 0.319
+   "coef": 0.317
   },
   {
    "name": "Boomer Shooter",
    "n_games": 296,
    "n_devs": 261,
    "mean_score": 85.4,
-   "coef": 0.316
+   "coef": 0.315
   },
   {
    "name": "Classic",
    "n_games": 739,
-   "n_devs": 389,
+   "n_devs": 390,
    "mean_score": 82.7,
-   "coef": 0.29
+   "coef": 0.288
   },
   {
    "name": "Moddable",
    "n_games": 303,
    "n_devs": 273,
    "mean_score": 81.7,
-   "coef": 0.245
+   "coef": 0.244
   }
  ],
  "tags_worst": [
   {
    "name": "MMORPG",
-   "n_games": 510,
-   "n_devs": 443,
-   "mean_score": 65.5,
-   "coef": -0.428
+   "n_games": 508,
+   "n_devs": 441,
+   "mean_score": 65.6,
+   "coef": -0.423
   },
   {
    "name": "Massively Multiplayer",
    "n_games": 1046,
-   "n_devs": 872,
-   "mean_score": 65.1,
-   "coef": -0.369
+   "n_devs": 871,
+   "mean_score": 65.2,
+   "coef": -0.371
   },
   {
    "name": "Remake",
-   "n_games": 124,
+   "n_games": 123,
    "n_devs": 102,
-   "mean_score": 79.5,
-   "coef": -0.257
+   "mean_score": 79.4,
+   "coef": -0.265
+  },
+  {
+   "name": "Idler",
+   "n_games": 1952,
+   "n_devs": 1658,
+   "mean_score": 76.3,
+   "coef": -0.259
   },
   {
    "name": "Trading Card Game",
    "n_games": 287,
    "n_devs": 257,
    "mean_score": 73.4,
-   "coef": -0.256
-  },
-  {
-   "name": "Idler",
-   "n_games": 1934,
-   "n_devs": 1642,
-   "mean_score": 76.3,
-   "coef": -0.255
+   "coef": -0.254
   },
   {
    "name": "MOBA",
-   "n_games": 168,
+   "n_games": 169,
    "n_devs": 158,
-   "mean_score": 67.6,
-   "coef": -0.253
+   "mean_score": 67.7,
+   "coef": -0.25
   }
  ],
  "pairs_best": [
@@ -204,24 +204,24 @@
    ],
    "n_games": 16,
    "n_devs": 15,
-   "score": 84.3,
-   "predicted": 74.8,
-   "effect": 9.5,
-   "ci_low": 5.2,
-   "ci_high": 13.8
+   "score": 84.2,
+   "predicted": 75.0,
+   "effect": 9.2,
+   "ci_low": 5.0,
+   "ci_high": 13.5
   },
   {
    "tags": [
     "Indie",
     "Quick-Time Events"
    ],
-   "n_games": 28,
-   "n_devs": 28,
+   "n_games": 29,
+   "n_devs": 29,
    "score": 87.4,
-   "predicted": 80.5,
-   "effect": 6.9,
-   "ci_low": 4.4,
-   "ci_high": 9.5
+   "predicted": 80.6,
+   "effect": 6.8,
+   "ci_low": 4.3,
+   "ci_high": 9.3
   },
   {
    "tags": [
@@ -231,9 +231,9 @@
    "n_games": 21,
    "n_devs": 17,
    "score": 86.7,
-   "predicted": 79.7,
-   "effect": 7.0,
-   "ci_low": 4.2,
+   "predicted": 79.6,
+   "effect": 7.1,
+   "ci_low": 4.3,
    "ci_high": 9.8
   },
   {
@@ -245,9 +245,9 @@
    "n_devs": 25,
    "score": 79.4,
    "predicted": 70.8,
-   "effect": 8.6,
-   "ci_low": 4.1,
-   "ci_high": 13.1
+   "effect": 8.7,
+   "ci_low": 4.2,
+   "ci_high": 13.2
   },
   {
    "tags": [
@@ -256,24 +256,24 @@
    ],
    "n_games": 21,
    "n_devs": 21,
-   "score": 85.8,
-   "predicted": 79.3,
+   "score": 85.7,
+   "predicted": 79.2,
    "effect": 6.5,
    "ci_low": 4.1,
-   "ci_high": 9.0
+   "ci_high": 8.9
   },
   {
    "tags": [
-    "Early Access",
-    "MOBA"
+    "Tower Defense",
+    "VR"
    ],
-   "n_games": 18,
-   "n_devs": 18,
-   "score": 69.4,
-   "predicted": 59.9,
-   "effect": 9.5,
+   "n_games": 21,
+   "n_devs": 19,
+   "score": 82.8,
+   "predicted": 75.7,
+   "effect": 7.1,
    "ci_low": 3.9,
-   "ci_high": 15.1
+   "ci_high": 10.4
   }
  ],
  "pairs_worst": [
@@ -284,11 +284,11 @@
    ],
    "n_games": 39,
    "n_devs": 38,
-   "score": 56.5,
+   "score": 56.6,
    "predicted": 75.3,
    "effect": -18.7,
    "ci_low": -22.6,
-   "ci_high": -14.9
+   "ci_high": -14.8
   },
   {
    "tags": [
@@ -298,9 +298,9 @@
    "n_games": 48,
    "n_devs": 47,
    "score": 61.9,
-   "predicted": 78.0,
+   "predicted": 78.1,
    "effect": -16.2,
-   "ci_low": -20.3,
+   "ci_low": -20.4,
    "ci_high": -12.0
   },
   {
@@ -308,33 +308,33 @@
     "RPG",
     "Desktop Companion"
    ],
-   "n_games": 29,
-   "n_devs": 28,
-   "score": 68.1,
-   "predicted": 85.2,
-   "effect": -17.1,
-   "ci_low": -22.8,
-   "ci_high": -11.4
+   "n_games": 30,
+   "n_devs": 29,
+   "score": 68.8,
+   "predicted": 85.4,
+   "effect": -16.6,
+   "ci_low": -22.3,
+   "ci_high": -10.8
   },
   {
    "tags": [
     "Romance",
     "VR"
    ],
-   "n_games": 32,
+   "n_games": 33,
    "n_devs": 29,
    "score": 65.7,
-   "predicted": 79.4,
-   "effect": -13.7,
-   "ci_low": -18.0,
-   "ci_high": -9.4
+   "predicted": 79.5,
+   "effect": -13.9,
+   "ci_low": -18.1,
+   "ci_high": -9.6
   },
   {
    "tags": [
     "Free to Play",
     "Incremental"
    ],
-   "n_games": 390,
+   "n_games": 391,
    "n_devs": 349,
    "score": 68.7,
    "predicted": 78.6,
@@ -347,41 +347,41 @@
     "4X",
     "3D"
    ],
-   "n_games": 27,
-   "n_devs": 25,
-   "score": 62.9,
-   "predicted": 75.2,
+   "n_games": 28,
+   "n_devs": 26,
+   "score": 62.7,
+   "predicted": 75.0,
    "effect": -12.3,
-   "ci_low": -16.7,
-   "ci_high": -7.9
+   "ci_low": -16.5,
+   "ci_high": -8.1
   }
  ],
  "drift": {
-  "n": 4544,
-  "median_drift": -2.7,
+  "n": 4552,
+  "median_drift": -2.6,
   "pct_up5": 13.9,
-  "pct_down5": 37.0
+  "pct_down5": 35.8
  },
  "comebacks": [
   {
    "appid": 766570,
    "name": "Russian Fishing 4",
    "trough": 8.3,
-   "recent": 85.3,
+   "recent": 85.5,
    "trough_month": "2024-04"
   },
   {
    "appid": 1468810,
    "name": "\u9b3c\u8c37\u516b\u8352 Tale of Immortal",
    "trough": 4.2,
-   "recent": 76.9,
+   "recent": 77.0,
    "trough_month": "2022-06"
   },
   {
    "appid": 49520,
    "name": "Borderlands 2",
    "trough": 17.1,
-   "recent": 88.6,
+   "recent": 88.9,
    "trough_month": "2025-06"
   },
   {
@@ -392,41 +392,41 @@
    "trough_month": "2025-08"
   },
   {
-   "appid": 292730,
-   "name": "Call of Duty\u00ae: Infinite Warfare",
-   "trough": 21.9,
-   "recent": 89.1,
-   "trough_month": "2017-04"
-  },
-  {
    "appid": 440,
    "name": "Team Fortress 2",
    "trough": 27.2,
-   "recent": 93.7,
+   "recent": 93.9,
    "trough_month": "2024-06"
+  },
+  {
+   "appid": 292730,
+   "name": "Call of Duty\u00ae: Infinite Warfare",
+   "trough": 21.9,
+   "recent": 88.5,
+   "trough_month": "2017-04"
   }
  ],
  "turning_points": {
-  "n": 6055,
-  "pct_unmatched": 54.2
+  "n": 6020,
+  "pct_unmatched": 54.1
  },
  "bomb_clusters": [
   {
    "month": "2026-09",
-   "n": 20,
-   "avg_shift": -50.8,
+   "n": 14,
+   "avg_shift": -58.7,
    "games": [
     "Europa Universalis IV",
     "Crusader Kings II",
     "Victoria II",
     "Hearts of Iron IV",
+    "Imperator: Rome",
     "Prison Architect",
     "Cities: Skylines",
-    "Magicka 2",
-    "Crusader Kings III"
+    "Magicka 2"
    ],
    "top_publisher": "Paradox Interactive",
-   "top_publisher_games": 11
+   "top_publisher_games": 12
   },
   {
    "month": "2019-08",
@@ -446,47 +446,47 @@
    "top_publisher_games": 4
   },
   {
-   "month": "2025-04",
-   "n": 11,
-   "avg_shift": -53.8,
-   "games": [
-    "Borderlands 2",
-    "Borderlands: The Pre-Sequel",
-    "Drug Dealer Simulator",
-    "Gaokao.Love.100Days",
-    "TEKKEN 8",
-    "Borderlands Game of the Year Enhanced",
-    "Borderlands 3",
-    "DJMAX RESPECT V"
-   ],
-   "top_publisher": "2K",
-   "top_publisher_games": 4
-  },
-  {
    "month": "2026-05",
-   "n": 11,
-   "avg_shift": -38.0,
+   "n": 12,
+   "avg_shift": -38.7,
    "games": [
     "One Hour One Life",
+    "Victoria 3",
     "Europa Universalis V",
-    "Warhammer 40,000: Mechanicus",
     "Party Animals",
+    "Warhammer 40,000: Mechanicus",
     "Eternal Return",
     "Mall Simulator",
-    "Pantheon: Rise of the Fallen",
-    "Phasmophobia"
+    "Pantheon: Rise of the Fallen"
    ],
-   "top_publisher": "F13 Games",
+   "top_publisher": "Paradox Interactive",
+   "top_publisher_games": 2
+  },
+  {
+   "month": "2026-03",
+   "n": 12,
+   "avg_shift": -36.3,
+   "games": [
+    "Eldegarde",
+    "Far Away",
+    "Tomb Raider I-III Remastered Starring Lara Croft",
+    "Foxhole",
+    "The Matchless Kungfu",
+    "HELLDIVERS\u2122 2",
+    "Noctuary",
+    "Ashes of Creation"
+   ],
+   "top_publisher": "Aspyr",
    "top_publisher_games": 1
   }
  ],
  "tag_aging": [
   {
    "name": "Sports",
-   "n": 26,
-   "early": 77.6,
+   "n": 27,
+   "early": 77.7,
    "later": 89.1,
-   "change": 11.5
+   "change": 11.4
   },
   {
    "name": "Mechs",
@@ -505,37 +505,37 @@
   {
    "name": "PvP",
    "n": 12,
-   "early": 71.1,
+   "early": 71.5,
    "later": 79.8,
-   "change": 8.7
+   "change": 8.3
+  },
+  {
+   "name": "Fighting",
+   "n": 30,
+   "early": 80.9,
+   "later": 87.9,
+   "change": 7.0
   },
   {
    "name": "Automobile Sim",
    "n": 13,
-   "early": 79.0,
+   "early": 79.1,
    "later": 86.0,
-   "change": 7.0
-  },
-  {
-   "name": "Fighting",
-   "n": 31,
-   "early": 81.2,
-   "later": 87.8,
-   "change": 6.6
+   "change": 6.9
   },
   {
    "name": "2D Fighter",
    "n": 13,
    "early": 82.0,
-   "later": 88.6,
-   "change": 6.6
+   "later": 88.7,
+   "change": 6.7
   },
   {
    "name": "RTS",
    "n": 10,
    "early": 74.4,
-   "later": 80.5,
-   "change": 6.1
+   "later": 80.6,
+   "change": 6.2
   },
   {
    "name": "Battle Royale",
@@ -545,81 +545,81 @@
    "change": 5.4
   },
   {
-   "name": "Fishing",
-   "n": 8,
-   "early": 77.0,
-   "later": 82.0,
-   "change": 5.0
-  },
-  {
    "name": "Racing",
    "n": 68,
-   "early": 77.0,
-   "later": 81.5,
-   "change": 4.5
+   "early": 77.1,
+   "later": 81.4,
+   "change": 4.4
   },
   {
    "name": "Life Sim",
    "n": 14,
-   "early": 83.2,
+   "early": 83.4,
    "later": 87.2,
-   "change": 3.9
+   "change": 3.8
   },
   {
-   "name": "Survival Horror",
-   "n": 14,
-   "early": 88.5,
-   "later": 92.3,
-   "change": 3.8
+   "name": "Fishing",
+   "n": 9,
+   "early": 78.5,
+   "later": 82.0,
+   "change": 3.5
   },
   {
    "name": "Space",
    "n": 22,
    "early": 78.6,
-   "later": 82.2,
-   "change": 3.7
+   "later": 82.1,
+   "change": 3.5
+  },
+  {
+   "name": "Survival Horror",
+   "n": 15,
+   "early": 88.8,
+   "later": 92.3,
+   "change": 3.4
+  },
+  {
+   "name": "Dungeon Crawler",
+   "n": 14,
+   "early": 84.0,
+   "later": 87.1,
+   "change": 3.1
   },
   {
    "name": "Action RPG",
    "n": 23,
-   "early": 77.9,
+   "early": 78.1,
    "later": 81.2,
-   "change": 3.3
-  },
-  {
-   "name": "Dungeon Crawler",
-   "n": 15,
-   "early": 84.3,
-   "later": 87.3,
-   "change": 3.0
-  },
-  {
-   "name": "MMORPG",
-   "n": 22,
-   "early": 68.9,
-   "later": 71.9,
    "change": 3.0
   },
   {
    "name": "Sandbox",
    "n": 35,
-   "early": 85.0,
+   "early": 85.1,
    "later": 88.0,
    "change": 2.9
   },
   {
    "name": "Open World",
-   "n": 102,
-   "early": 78.0,
-   "later": 80.9,
+   "n": 103,
+   "early": 78.1,
+   "later": 80.8,
    "change": 2.8
   },
   {
-   "name": "City Builder",
-   "n": 35,
-   "early": 79.6,
-   "later": 82.5,
-   "change": 2.8
+   "name": "Comedy",
+   "n": 16,
+   "early": 89.8,
+   "later": 92.5,
+   "change": 2.7
+  },
+  {
+   "name": "MMORPG",
+   "n": 22,
+   "early": 69.1,
+   "later": 71.7,
+   "change": 2.7
   },
   {
    "name": "Choices Matter",
@@ -629,32 +629,39 @@
    "change": 2.7
   },
   {
-   "name": "VR",
-   "n": 40,
-   "early": 84.6,
-   "later": 87.2,
-   "change": 2.6
-  },
-  {
-   "name": "Driving",
-   "n": 9,
-   "early": 83.3,
-   "later": 85.9,
+   "name": "City Builder",
+   "n": 34,
+   "early": 79.7,
+   "later": 82.3,
    "change": 2.6
   },
   {
    "name": "Dating Sim",
-   "n": 13,
+   "n": 14,
    "early": 90.5,
-   "later": 93.0,
-   "change": 2.5
+   "later": 92.9,
+   "change": 2.4
+  },
+  {
+   "name": "Driving",
+   "n": 9,
+   "early": 83.4,
+   "later": 85.8,
+   "change": 2.4
   },
   {
    "name": "FPS",
    "n": 95,
-   "early": 80.9,
+   "early": 81.0,
    "later": 83.3,
    "change": 2.4
+  },
+  {
+   "name": "VR",
+   "n": 38,
+   "early": 85.6,
+   "later": 87.8,
+   "change": 2.2
   },
   {
    "name": "Cats",
@@ -664,25 +671,18 @@
    "change": 2.2
   },
   {
+   "name": "Hentai",
+   "n": 10,
+   "early": 91.4,
+   "later": 93.5,
+   "change": 2.1
+  },
+  {
    "name": "Dinosaurs",
    "n": 10,
-   "early": 77.7,
+   "early": 77.9,
    "later": 79.8,
-   "change": 2.1
-  },
-  {
-   "name": "Cozy",
-   "n": 14,
-   "early": 93.5,
-   "later": 95.6,
-   "change": 2.1
-  },
-  {
-   "name": "Precision Platformer",
-   "n": 8,
-   "early": 90.4,
-   "later": 92.5,
-   "change": 2.1
+   "change": 1.9
   },
   {
    "name": "Nudity",
@@ -693,10 +693,17 @@
   },
   {
    "name": "Action",
-   "n": 268,
+   "n": 265,
    "early": 79.8,
    "later": 81.6,
    "change": 1.8
+  },
+  {
+   "name": "Precision Platformer",
+   "n": 8,
+   "early": 90.4,
+   "later": 92.1,
+   "change": 1.7
   },
   {
    "name": "Card Battler",
@@ -706,53 +713,46 @@
    "change": 1.7
   },
   {
-   "name": "Hentai",
-   "n": 9,
-   "early": 92.1,
-   "later": 93.5,
-   "change": 1.5
-  },
-  {
    "name": "Idler",
-   "n": 14,
-   "early": 83.6,
-   "later": 85.0,
-   "change": 1.4
-  },
-  {
-   "name": "Simulation",
-   "n": 174,
-   "early": 82.5,
-   "later": 83.7,
-   "change": 1.2
+   "n": 16,
+   "early": 83.5,
+   "later": 85.1,
+   "change": 1.6
   },
   {
    "name": "Tower Defense",
    "n": 34,
-   "early": 89.1,
+   "early": 89.2,
    "later": 90.2,
-   "change": 1.1
+   "change": 1.0
   },
   {
    "name": "Hack and Slash",
    "n": 10,
    "early": 80.8,
    "later": 81.8,
-   "change": 1.0
+   "change": 0.9
   },
   {
-   "name": "Comedy",
-   "n": 15,
-   "early": 91.4,
-   "later": 92.4,
-   "change": 1.0
+   "name": "Simulation",
+   "n": 174,
+   "early": 82.8,
+   "later": 83.7,
+   "change": 0.9
+  },
+  {
+   "name": "Strategy",
+   "n": 197,
+   "early": 79.9,
+   "later": 80.8,
+   "change": 0.9
   },
   {
    "name": "Rhythm",
    "n": 26,
-   "early": 92.8,
+   "early": 93.0,
    "later": 93.8,
-   "change": 0.9
+   "change": 0.8
   },
   {
    "name": "Beat 'em up",
@@ -762,32 +762,32 @@
    "change": 0.8
   },
   {
-   "name": "Relaxing",
-   "n": 20,
-   "early": 90.5,
-   "later": 91.3,
-   "change": 0.8
-  },
-  {
    "name": "Base Building",
    "n": 21,
-   "early": 83.1,
+   "early": 83.2,
    "later": 83.9,
-   "change": 0.8
-  },
-  {
-   "name": "Strategy",
-   "n": 198,
-   "early": 80.0,
-   "later": 80.7,
    "change": 0.7
   },
   {
    "name": "Exploration",
    "n": 28,
    "early": 87.7,
-   "later": 88.3,
+   "later": 88.4,
+   "change": 0.7
+  },
+  {
+   "name": "Co-op",
+   "n": 47,
+   "early": 83.6,
+   "later": 84.3,
    "change": 0.6
+  },
+  {
+   "name": "Relaxing",
+   "n": 19,
+   "early": 90.2,
+   "later": 90.7,
+   "change": 0.5
   },
   {
    "name": "Stealth",
@@ -797,46 +797,25 @@
    "change": 0.5
   },
   {
-   "name": "Casual",
-   "n": 52,
-   "early": 88.9,
-   "later": 89.3,
-   "change": 0.5
-  },
-  {
    "name": "Multiplayer",
-   "n": 102,
-   "early": 82.7,
+   "n": 106,
+   "early": 83.1,
    "later": 83.2,
-   "change": 0.4
-  },
-  {
-   "name": "Co-op",
-   "n": 46,
-   "early": 83.9,
-   "later": 84.3,
-   "change": 0.4
-  },
-  {
-   "name": "Turn-Based Tactics",
-   "n": 18,
-   "early": 78.3,
-   "later": 78.2,
-   "change": -0.1
+   "change": 0.1
   },
   {
    "name": "Flight",
    "n": 18,
-   "early": 80.3,
-   "later": 80.1,
+   "early": 80.4,
+   "later": 80.2,
    "change": -0.2
   },
   {
-   "name": "Automation",
-   "n": 16,
-   "early": 92.0,
-   "later": 91.7,
-   "change": -0.3
+   "name": "Turn-Based Tactics",
+   "n": 18,
+   "early": 78.4,
+   "later": 78.2,
+   "change": -0.2
   },
   {
    "name": "Board Game",
@@ -846,39 +825,46 @@
    "change": -0.4
   },
   {
-   "name": "Cyberpunk",
-   "n": 17,
-   "early": 85.2,
-   "later": 84.8,
+   "name": "Automation",
+   "n": 16,
+   "early": 92.1,
+   "later": 91.7,
    "change": -0.4
   },
   {
    "name": "Roguelike",
    "n": 18,
-   "early": 88.4,
-   "later": 88.0,
+   "early": 88.6,
+   "later": 88.1,
    "change": -0.4
   },
   {
    "name": "Story Rich",
    "n": 36,
    "early": 92.3,
-   "later": 91.9,
-   "change": -0.4
+   "later": 91.7,
+   "change": -0.6
+  },
+  {
+   "name": "Cyberpunk",
+   "n": 17,
+   "early": 85.4,
+   "later": 84.8,
+   "change": -0.6
   },
   {
    "name": "Free to Play",
-   "n": 272,
-   "early": 80.3,
-   "later": 79.9,
-   "change": -0.5
+   "n": 268,
+   "early": 80.4,
+   "later": 79.8,
+   "change": -0.6
   },
   {
    "name": "Anime",
-   "n": 72,
-   "early": 86.0,
-   "later": 85.4,
-   "change": -0.7
+   "n": 73,
+   "early": 86.1,
+   "later": 85.3,
+   "change": -0.8
   },
   {
    "name": "Difficult",
@@ -888,10 +874,10 @@
    "change": -0.8
   },
   {
-   "name": "RPG",
-   "n": 204,
-   "early": 83.3,
-   "later": 82.5,
+   "name": "Bullet Hell",
+   "n": 12,
+   "early": 93.8,
+   "later": 93.0,
    "change": -0.8
   },
   {
@@ -902,18 +888,11 @@
    "change": -0.8
   },
   {
-   "name": "Horror",
-   "n": 166,
-   "early": 87.3,
-   "later": 86.4,
-   "change": -0.9
-  },
-  {
-   "name": "Bullet Hell",
-   "n": 12,
-   "early": 93.8,
-   "later": 92.8,
-   "change": -0.9
+   "name": "RPG",
+   "n": 202,
+   "early": 83.4,
+   "later": 82.5,
+   "change": -0.8
   },
   {
    "name": "Zombies",
@@ -923,38 +902,45 @@
    "change": -0.9
   },
   {
-   "name": "Management",
-   "n": 34,
-   "early": 87.1,
-   "later": 86.2,
+   "name": "Horror",
+   "n": 166,
+   "early": 87.4,
+   "later": 86.4,
    "change": -1.0
   },
   {
-   "name": "Gore",
-   "n": 24,
-   "early": 85.7,
-   "later": 84.6,
+   "name": "Management",
+   "n": 34,
+   "early": 87.2,
+   "later": 86.2,
    "change": -1.0
   },
   {
    "name": "Roguelite",
    "n": 10,
    "early": 86.2,
-   "later": 85.1,
+   "later": 85.2,
    "change": -1.0
   },
   {
-   "name": "Shooter",
-   "n": 17,
-   "early": 83.2,
-   "later": 82.1,
+   "name": "Casual",
+   "n": 54,
+   "early": 90.4,
+   "later": 89.3,
    "change": -1.1
   },
   {
    "name": "Military",
    "n": 9,
-   "early": 82.6,
-   "later": 81.5,
+   "early": 82.7,
+   "later": 81.6,
+   "change": -1.1
+  },
+  {
+   "name": "Gore",
+   "n": 24,
+   "early": 85.7,
+   "later": 84.6,
    "change": -1.1
   },
   {
@@ -965,74 +951,81 @@
    "change": -1.1
   },
   {
+   "name": "Shooter",
+   "n": 17,
+   "early": 83.3,
+   "later": 82.1,
+   "change": -1.1
+  },
+  {
    "name": "Cute",
    "n": 19,
    "early": 92.7,
    "later": 91.6,
-   "change": -1.1
-  },
-  {
-   "name": "Arcade",
-   "n": 8,
-   "early": 92.3,
-   "later": 91.1,
    "change": -1.2
   },
   {
    "name": "Roguelike Deckbuilder",
    "n": 13,
-   "early": 91.7,
+   "early": 91.8,
    "later": 90.5,
-   "change": -1.2
+   "change": -1.3
   },
   {
-   "name": "Visual Novel",
-   "n": 82,
-   "early": 95.4,
-   "later": 94.1,
+   "name": "Arcade",
+   "n": 8,
+   "early": 92.4,
+   "later": 91.1,
    "change": -1.3
   },
   {
    "name": "Souls-like",
    "n": 34,
    "early": 80.9,
-   "later": 79.5,
+   "later": 79.6,
    "change": -1.4
   },
   {
-   "name": "Creature Collector",
-   "n": 12,
-   "early": 91.9,
-   "later": 90.4,
-   "change": -1.5
+   "name": "Visual Novel",
+   "n": 81,
+   "early": 95.6,
+   "later": 94.1,
+   "change": -1.4
   },
   {
    "name": "Action Roguelike",
    "n": 56,
-   "early": 89.3,
+   "early": 89.2,
    "later": 87.7,
-   "change": -1.6
+   "change": -1.5
   },
   {
    "name": "Adventure",
-   "n": 126,
-   "early": 88.3,
-   "later": 86.6,
-   "change": -1.6
+   "n": 125,
+   "early": 88.4,
+   "later": 86.7,
+   "change": -1.7
   },
   {
    "name": "Indie",
    "n": 63,
    "early": 90.9,
-   "later": 89.0,
+   "later": 89.1,
+   "change": -1.8
+  },
+  {
+   "name": "Creature Collector",
+   "n": 12,
+   "early": 92.1,
+   "later": 90.2,
    "change": -1.9
   },
   {
    "name": "Metroidvania",
    "n": 36,
-   "early": 90.2,
-   "later": 88.3,
-   "change": -1.9
+   "early": 90.7,
+   "later": 88.7,
+   "change": -2.0
   },
   {
    "name": "Great Soundtrack",
@@ -1043,10 +1036,10 @@
   },
   {
    "name": "Online Co-Op",
-   "n": 27,
-   "early": 85.6,
-   "later": 83.5,
-   "change": -2.1
+   "n": 29,
+   "early": 85.8,
+   "later": 83.6,
+   "change": -2.2
   },
   {
    "name": "Turn-Based Strategy",
@@ -1056,11 +1049,11 @@
    "change": -2.3
   },
   {
-   "name": "Incremental",
-   "n": 36,
-   "early": 90.4,
-   "later": 88.0,
-   "change": -2.3
+   "name": "3D Platformer",
+   "n": 12,
+   "early": 94.3,
+   "later": 91.9,
+   "change": -2.5
   },
   {
    "name": "Atmospheric",
@@ -1070,32 +1063,32 @@
    "change": -2.5
   },
   {
-   "name": "JRPG",
-   "n": 31,
-   "early": 89.6,
-   "later": 87.1,
-   "change": -2.5
-  },
-  {
    "name": "Point & Click",
    "n": 23,
    "early": 95.2,
    "later": 92.6,
-   "change": -2.5
+   "change": -2.6
   },
   {
-   "name": "3D Platformer",
-   "n": 13,
-   "early": 94.2,
-   "later": 91.5,
-   "change": -2.7
+   "name": "Incremental",
+   "n": 38,
+   "early": 90.6,
+   "later": 88.0,
+   "change": -2.6
+  },
+  {
+   "name": "JRPG",
+   "n": 32,
+   "early": 89.7,
+   "later": 87.1,
+   "change": -2.6
   },
   {
    "name": "Building",
    "n": 17,
    "early": 87.1,
    "later": 84.5,
-   "change": -2.7
+   "change": -2.6
   },
   {
    "name": "Funny",
@@ -1106,10 +1099,10 @@
   },
   {
    "name": "Sexual Content",
-   "n": 141,
+   "n": 140,
    "early": 85.8,
    "later": 82.9,
-   "change": -3.0
+   "change": -2.9
   },
   {
    "name": "Pixel Graphics",
@@ -1133,17 +1126,17 @@
    "change": -3.5
   },
   {
+   "name": "Survival",
+   "n": 67,
+   "early": 79.3,
+   "later": 75.8,
+   "change": -3.6
+  },
+  {
    "name": "Farming Sim",
    "n": 17,
    "early": 89.7,
    "later": 86.1,
-   "change": -3.6
-  },
-  {
-   "name": "Survival",
-   "n": 67,
-   "early": 79.3,
-   "later": 75.7,
    "change": -3.6
   },
   {
@@ -1158,34 +1151,41 @@
    "n": 11,
    "early": 95.0,
    "later": 91.2,
-   "change": -3.7
+   "change": -3.8
   },
   {
    "name": "Puzzle Platformer",
-   "n": 14,
-   "early": 92.7,
-   "later": 89.0,
-   "change": -3.8
+   "n": 13,
+   "early": 92.6,
+   "later": 88.6,
+   "change": -4.0
   },
   {
    "name": "Singleplayer",
    "n": 22,
-   "early": 84.6,
+   "early": 84.7,
    "later": 80.6,
    "change": -4.1
+  },
+  {
+   "name": "Detective",
+   "n": 20,
+   "early": 91.3,
+   "later": 87.1,
+   "change": -4.2
+  },
+  {
+   "name": "Auto Battler",
+   "n": 10,
+   "early": 82.2,
+   "later": 77.8,
+   "change": -4.4
   },
   {
    "name": "Card Game",
    "n": 11,
    "early": 82.9,
-   "later": 78.5,
-   "change": -4.4
-  },
-  {
-   "name": "Detective",
-   "n": 19,
-   "early": 91.6,
-   "later": 87.1,
+   "later": 78.4,
    "change": -4.5
   },
   {
@@ -1194,13 +1194,6 @@
    "early": 95.1,
    "later": 90.1,
    "change": -5.0
-  },
-  {
-   "name": "Auto Battler",
-   "n": 9,
-   "early": 82.2,
-   "later": 77.0,
-   "change": -5.2
   },
   {
    "name": "Colony Sim",
@@ -1212,23 +1205,23 @@
   {
    "name": "Open World Survival Craft",
    "n": 42,
-   "early": 78.9,
+   "early": 79.0,
    "later": 72.9,
    "change": -6.1
   },
   {
    "name": "Female Protagonist",
    "n": 21,
-   "early": 87.5,
+   "early": 87.6,
    "later": 80.9,
-   "change": -6.6
+   "change": -6.7
   },
   {
    "name": "Walking Simulator",
    "n": 11,
-   "early": 78.2,
-   "later": 70.6,
-   "change": -7.6
+   "early": 81.2,
+   "later": 70.7,
+   "change": -10.5
   }
  ],
  "excluded_tags": [
