@@ -70,7 +70,7 @@ def _write_index(out: Path) -> dict:
 def export_base(con, out: Path, as_of: str | None) -> dict:
     """Write one file per release month from the analysis database."""
     out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("*.json"):
+    for old in out.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].json"):
         old.unlink()
     from pipeline.config import ANALYSIS
 

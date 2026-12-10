@@ -409,7 +409,7 @@ Two kinds of "low quality", kept separate so they can be compared:
   page details for tracker-only rows on Unnoticed Releases.
 
 ### B. Analysis
-- [ ] **P3.5 The trend**: per release month, releases, share unnoticed at a fixed age (P3.3, then
+- [x] **P3.5 The trend**: per release month, releases, share unnoticed at a fixed age (P3.3, then
   P3.4 going forward), share poorly received, and share with several low-effort signals. Check that
   the signals actually predict fewer reviews or lower scores before using them; split the trend by
   prolific developers and clone groups vs everyone else to see where any rise comes from. State the
@@ -417,9 +417,15 @@ Two kinds of "low quality", kept separate so they can be compared:
   *Part done (2026-12-01):* `unnoticed/quality.json` and a "Signals & trends" tab. Five page signals
   stack (19% unnoticed with none, 72% with all five); adjusted gaps: no achievements +18 pts, one
   language +17, no links +10, minimum screenshots +10, free to play -36. Low-effort pages peaked in
-  2018 (48% of releases) and fell to 29% in 2025 while the unnoticed share kept rising, and ~90% of
-  unnoticed games come from neither clone groups nor prolific developers: so far it looks like a
-  crowded store, not a shovelware flood. Still to do: the fixed-age trend once P3.3 completes.
+  2018 (48% of releases) and fell to 29% in 2025, and ~90% of unnoticed games come from neither
+  clone groups nor prolific developers.
+  *Done (2026-12-09):* the same-age trend (`unnoticed/trend.json`, weighted by releases per month,
+  90% intervals) **overturned the first reading that the unnoticed share keeps rising**: that was an
+  artifact of comparing today's totals. In their first year, 16% of 2014's games had under 10
+  reviews, 52% of 2018's, and about 50% every year since (+0.1 points a year, -0.3 to +0.6).
+  October 2026 stands out: 33% had no reviews after two months vs 18% a year earlier (+8 to +22),
+  as releases surged. The backfill workflow now adds 200 games per finished month and re-measures
+  each game when a window passes, so this keeps updating.
 - [x] **P3.6 Genres**: per tag and release year, the share of games with fewer than 10 reviews,
   with game counts and intervals (tags with at least ~30 games that year). Comparing tags *within*
   a year is fair even with today's totals, since those games are the same age; comparing years uses

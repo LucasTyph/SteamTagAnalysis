@@ -14,13 +14,16 @@ Files in the tracking directory (`tracking-data` branch):
     history/sample.csv    appid, quarter, release (drawn once from the main dataset)
     history/reviews.csv   per sampled game: window counts, totals, fetch date
 
-The sample is stratified by quarter and seeded, so it's reproducible. It can only
+The sample is stratified by quarter and seeded, so it's reproducible. Each month since the
+first draw is added once it's over (`extend_sample`), and a game is measured when its first
+window has passed and again when its first year has. It can only
 include games still listed on Steam: removed games (often the worst) are missing.
 """
 
 from __future__ import annotations
 
 import csv
+import json
 import random
 from collections.abc import Callable
 from datetime import date
@@ -40,6 +43,7 @@ RESULT_COLS = (
 )  # fmt: skip
 EARLY_MONTHS = 2
 YEAR_MONTHS = 12
+PER_MONTH = 200  # games added for each new release month
 
 
 def quarter(d: date) -> str:
@@ -70,6 +74,45 @@ def draw_sample(
         picked = games if len(games) <= per_quarter else rng.sample(games, per_quarter)
         rows += [{"appid": a, "quarter": q, "release": d.isoformat()} for a, d in sorted(picked)]
     return rows
+
+
+def extend_sample(dir: Path, months_dir: Path, per_month: int = PER_MONTH, seed: int = 0) -> int:
+    """Add a random sample of each finished release month the sample doesn't cover yet.
+
+    Reads the site's monthly files (unnoticed/<YYYY-MM>.json), which list every released
+    game: full rows for games under 10 reviews and app IDs for the rest, whose exact day
+    isn't listed (the windows only need the month). Returns how many games were added.
+    """
+    sample = load_sample(dir)
+    index = months_dir / "index.json"
+    if not sample or not index.exists():
+        return 0
+    as_of = json.loads(index.read_text("utf-8"))["last_checked"]
+    covered = {r["release"][:7] for r in sample}
+    added: list[dict] = []
+    for path in sorted(months_dir.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].json")):
+        month = path.stem
+        if month in covered or month < min(covered) or month >= as_of[:7]:
+            continue
+        doc = json.loads(path.read_text("utf-8"))
+        a, rel = doc["cols"].index("appid"), doc["cols"].index("release")
+        games = [(r[a], r[rel]) for r in doc["rows"]]
+        games = sorted(games + [(g, f"{month}-01") for g in doc["noticed"]])
+        picked = random.Random(f"{seed}-{month}").sample(games, min(per_month, len(games)))
+        q = quarter(date.fromisoformat(f"{month}-01"))
+        added += [{"appid": g, "quarter": q, "release": d} for g, d in sorted(picked)]
+    if added:
+        save_sample(dir, sample + added)
+    return len(added)
+
+
+def due(released: date, result: dict | None, today: date) -> bool:
+    """Whether a sampled game has a window that has passed but isn't measured yet."""
+    passed = months_between(released, today)
+    if result is None:
+        return passed >= EARLY_MONTHS
+    measured = int(result["months_observed"])
+    return any(measured < w <= passed for w in (EARLY_MONTHS, YEAR_MONTHS))
 
 
 def save_sample(dir: Path, rows: list[dict]) -> None:
@@ -134,13 +177,13 @@ def backfill(
     log: Callable[[str], None] = print,
     checkpoint: int = 100,
 ) -> dict[str, int]:
-    """Fetch histograms for sampled games without results yet. Resumable."""
+    """Fetch histograms for sampled games that are due (see `due`). Resumable."""
     sample = load_sample(dir)
     done = load_results(dir)
     # Round-robin across quarters, so a partial run covers every quarter evenly.
     queues: dict[str, list[dict]] = {}
     for r in sample:
-        if int(r["appid"]) not in done:
+        if due(date.fromisoformat(r["release"]), done.get(int(r["appid"])), today):
             queues.setdefault(r["quarter"], []).append(r)
     todo = [
         q[i]

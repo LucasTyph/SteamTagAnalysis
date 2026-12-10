@@ -250,3 +250,63 @@ export function loadUnnoticedQuality(): Promise<UnnoticedQuality> {
   });
   return qualityPromise;
 }
+
+// --- unnoticed at the same age (unnoticed/trend.json) ------------------------------------
+
+export type Share = [number, number, number]; // [percent, low, high] (90% interval)
+
+export interface UnnoticedTrend {
+  as_of: string | null;
+  unnoticed_below: number;
+  poor_below: number;
+  sample: number;
+  quarters: {
+    quarter: string; // "2026Q3"
+    months: string[]; // release months sampled so far, YYYY-MM
+    released: number;
+    sampled: number;
+    early_zero: Share;
+    early_under: Share;
+    year_under: Share | null;
+  }[];
+  years: {
+    year: number;
+    released: number;
+    sampled: number;
+    zero: Share;
+    under: Share;
+    median: number;
+    poor: Share | null;
+    under_other: Share | null;
+    from: { clone: Share | null; prolific: Share | null; other: Share | null };
+  }[];
+  plateau: { from: number; to: number; mean: number; slope: number; low: number; high: number } | null;
+  recent: {
+    months: string[];
+    n: number;
+    n_before: number;
+    zero: { now: number; before: number; diff: Share };
+    under: { now: number; before: number; diff: Share };
+  } | null;
+}
+
+let trendPromise: Promise<UnnoticedTrend | null> | null = null;
+/** Null when this build has no trend data, so the rest of the page still works. */
+export function loadUnnoticedTrend(): Promise<UnnoticedTrend | null> {
+  trendPromise ??= fetch(dataUrl("unnoticed/trend.json")).then((r) => (r.ok ? r.json() : null));
+  return trendPromise;
+}
+
+/** Whether a slope's interval clears zero: only then is it called a rise or a fall. */
+export function trendDirection(s: { low: number; high: number }): "up" | "down" | "flat" {
+  return s.low > 0 ? "up" : s.high < 0 ? "down" : "flat";
+}
+
+/** ["2026-10"] → "October 2026"; ["2026-07", …, "2026-09"] → "July–September 2026". */
+export function describeMonths(months: string[]): string {
+  const name = (m: string) =>
+    new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  const first = months[0];
+  const last = months[months.length - 1];
+  return `${first === last ? name(first) : `${name(first)}–${name(last)}`} ${last.slice(0, 4)}`;
+}

@@ -3,10 +3,12 @@ import {
   DEFAULT_UNNOTICED_FILTERS,
   type UnnoticedGame,
   type UnnoticedGenres,
+  describeMonths,
   filterGames,
   rankGenres,
   sortGames,
   toCsv,
+  trendDirection,
   wilson,
 } from "./unnoticed";
 
@@ -109,5 +111,18 @@ describe("rankGenres", () => {
     expect(y2024.map((r) => [r.tag, r.share])).toEqual([["Puzzle", 80], ["Racing", 25]]);
     expect(y2024[0].low).toBeLessThan(80);
     expect(y2024[0].high).toBeGreaterThan(80);
+  });
+});
+
+describe("trend wording", () => {
+  it("only calls a slope a rise or fall when its interval clears zero", () => {
+    expect(trendDirection({ low: -0.3, high: 0.6 })).toBe("flat");
+    expect(trendDirection({ low: 0.1, high: 0.6 })).toBe("up");
+    expect(trendDirection({ low: -0.6, high: -0.1 })).toBe("down");
+  });
+
+  it("names the months a quarter covers", () => {
+    expect(describeMonths(["2026-10"])).toBe("October 2026");
+    expect(describeMonths(["2026-07", "2026-08", "2026-09"])).toBe("July–September 2026");
   });
 });

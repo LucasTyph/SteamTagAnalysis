@@ -133,6 +133,11 @@ def run(db_path: Path = ANALYSIS_DB_PATH, out_dir: Path = WEB_DATA_DIR) -> dict[
         from pipeline.export import quality
 
         quality.export(con, out_dir / "unnoticed", as_of)
+        from pipeline.config import TRACKING_DIR
+        from pipeline.export import trend
+
+        if trend.export(con, TRACKING_DIR, out_dir / "unnoticed", as_of) is None:
+            print("No history sample in tracking-data/: kept the existing trend.json")
         from pipeline.export import findings
 
         (out_dir / "findings.json").write_text(

@@ -284,8 +284,15 @@ def history_fetch(
     ] = None,
     max_requests: Annotated[int | None, typer.Option("--max-requests")] = None,
 ):
-    """Fetch review histories for the sampled games. Resumable."""
+    """Fetch review histories for the sampled games. Resumable.
+
+    First adds a sample of any release month that has finished since the last run.
+    """
     from pipeline.tracking import history
+
+    added = history.extend_sample(dir, ROOT / "web" / "public" / "data" / "unnoticed")
+    if added:
+        console.print(f"  added {added:,} newly released games to the sample")
 
     control = RunControl(
         budget_s=parse_duration(budget) if budget else None, max_requests=max_requests

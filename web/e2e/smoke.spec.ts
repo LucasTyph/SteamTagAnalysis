@@ -87,6 +87,10 @@ test.describe("every page loads its data", () => {
     await page.goto("#/unnoticed?view=signals");
     await expect(page.locator(".bar-list li")).toHaveCount(6);
     await expect(page.getByRole("heading", { name: "Each signal on its own" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The newest games, two months after launch" })).toBeVisible();
+    for (const name of ["Share of games unnoticed in their first year", "Share of games with few reviews two months after launch"]) {
+      await expect(page.getByRole("img", { name }).locator("svg").last()).toBeVisible();
+    }
     await expect(page.locator(".plot svg").first()).toBeVisible();
   });
 
