@@ -5,21 +5,21 @@
 An end-to-end data project: a resumable Python scraper for ~200k Steam apps, a statistical model of 60k reviewed
 games and 120M reviews, and a static website that queries the results in the browser.
 
-> **Live site: https://lucastyph.github.io/SteamTagAnalysis/**
-> · [Tag Explorer](https://lucastyph.github.io/SteamTagAnalysis/#/explore?tags=Tower%20Defense,VR)
-> · [Game Lookup](https://lucastyph.github.io/SteamTagAnalysis/#/games/1145360)
-> · [Review Timelines](https://lucastyph.github.io/SteamTagAnalysis/#/timelines?games=275850)
-> · [New Releases](https://lucastyph.github.io/SteamTagAnalysis/#/releases)
-> · [Unnoticed Releases](https://lucastyph.github.io/SteamTagAnalysis/#/unnoticed)
-> · [Findings](https://lucastyph.github.io/SteamTagAnalysis/#/findings)
-> · [Write-up](https://lucastyph.github.io/SteamTagAnalysis/#/writeup)
-> · [Methodology](https://lucastyph.github.io/SteamTagAnalysis/#/methodology)
+> **Live site: https://steam.amww.com.br/**
+> · [Tag Explorer](https://steam.amww.com.br/#/explore?tags=Tower%20Defense,VR)
+> · [Game Lookup](https://steam.amww.com.br/#/games/1145360)
+> · [Review Timelines](https://steam.amww.com.br/#/timelines?games=275850)
+> · [New Releases](https://steam.amww.com.br/#/releases)
+> · [Unnoticed Releases](https://steam.amww.com.br/#/unnoticed)
+> · [Findings](https://steam.amww.com.br/#/findings)
+> · [Write-up](https://steam.amww.com.br/#/writeup)
+> · [Methodology](https://steam.amww.com.br/#/methodology)
 
 | Tag Explorer | Review Timelines |
 |---|---|
 | ![Tag Explorer: Tower Defense + VR beats its prediction by 6.7 points](docs/screenshots/tag-explorer.jpg) | ![No Man's Sky review timeline with turning points](docs/screenshots/timelines.jpg) |
 
-**Read the write-up:** [What 60,000 Steam games say about genre mixes](https://lucastyph.github.io/SteamTagAnalysis/#/writeup),
+**Read the write-up:** [What 60,000 Steam games say about genre mixes](https://steam.amww.com.br/#/writeup),
 covering the asset-flip trap, publisher-wide review bombs and No Man's Sky's comeback.
 
 ## Highlights
@@ -105,7 +105,7 @@ so re-running the workflow that month resumes it. The site footer shows the data
 A scheduled workflow ([track.yml](.github/workflows/track.yml)) runs every day and follows **every newly released
 Steam game for its first year**. It finds new store pages, watches coming-soon games for their release, snapshots
 each tracked game's review totals, and keeps exact positive and negative counts per day. Data goes to the
-[`tracking-data`](../../tree/tracking-data) branch as plain CSV. The [New Releases](https://lucastyph.github.io/SteamTagAnalysis/#/releases)
+[`tracking-data`](../../tree/tracking-data) branch as plain CSV. The [New Releases](https://steam.amww.com.br/#/releases)
 page is rebuilt from it after every run.
 
 ```bash
@@ -118,6 +118,6 @@ stp track status --dir tracking-data
 
 Scores use Steam's filtered review counts; tags are today's tags; delisted games are missing; mix effects are
 correlational; a turning point's "nearest announcement" shows proximity, not cause.
-Details on the [methodology page](https://lucastyph.github.io/SteamTagAnalysis/#/methodology). Not affiliated with Valve.
+Details on the [methodology page](https://steam.amww.com.br/#/methodology). Not affiliated with Valve.
 
 See [PLAN.md](PLAN.md) for the original design and milestones.

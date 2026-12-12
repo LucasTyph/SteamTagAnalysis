@@ -50,13 +50,17 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
         working-directory: web
+      # The site's address comes from the repo's Pages settings, so a custom domain
+      # (served from /) and the default <user>.github.io/<repo>/ both work.
+      - id: pages
+        uses: actions/configure-pages@v6
       - run: npm run build
         working-directory: web
         env:
-          # Project site lives at https://<user>.github.io/<repo>/
-          VITE_BASE: /${{ github.event.repository.name }}/
-          # Absolute address for link previews (og:image needs a full URL).
-          VITE_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          VITE_BASE: ${{ steps.pages.outputs.base_path }}/
+          # Absolute address for link previews (og:image needs a full URL). Always https:
+          # the API reports http:// for a custom domain until "Enforce HTTPS" is on.
+          VITE_SITE_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
