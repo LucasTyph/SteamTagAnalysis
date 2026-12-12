@@ -446,9 +446,13 @@ Two kinds of "low quality", kept separate so they can be compared:
   *Done differently:* one JSON file per month instead (the largest is ~210 KB gzipped, no DuckDB
   needed), written by `stp export` and updated at every deploy by `stp track unnoticed` with the
   tracker's latest counts. On the site at `#/unnoticed`, linked from New Releases.
-- [ ] **P3.8 Charts and write-up**: on the New Releases page (or its own page), the monthly trend,
+- [x] **P3.8 Charts and write-up**: on the New Releases page (or its own page), the monthly trend,
   a genre × year heatmap of the share with under 10 reviews, and the composition split; a Findings
   entry; and a note in the write-up once the data supports a conclusion.
+  *Done (2026-12-11):* trend and composition charts on Unnoticed Releases (P3.5); a genre × year
+  heatmap coloured by each cell's gap to its year's average (fair across years); Findings #9; a
+  write-up section ("Is Steam filling up with games nobody plays?", including the age trap); and an
+  "Unnoticed games" section on the Methodology page.
 
 Order: P3.1 and P3.2 first (they feed everything and need ~30 min of fetching), then P3.7 (useful on
 its own straight away), P3.3, P3.6, P3.5, P3.4, P3.8.

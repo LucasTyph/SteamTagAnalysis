@@ -5,6 +5,7 @@ import {
   type UnnoticedGenres,
   describeMonths,
   filterGames,
+  genreHeatmap,
   rankGenres,
   sortGames,
   toCsv,
@@ -124,5 +125,35 @@ describe("trend wording", () => {
   it("names the months a quarter covers", () => {
     expect(describeMonths(["2026-10"])).toBe("October 2026");
     expect(describeMonths(["2026-07", "2026-08", "2026-09"])).toBe("July–September 2026");
+  });
+});
+
+describe("genreHeatmap", () => {
+  const doc: UnnoticedGenres = {
+    threshold: 10,
+    as_of: "2026-12-01",
+    years: [2024, 2025, 2026],
+    overall: [[1000, 500], [1000, 400], [1000, 700]],
+    any: {
+      Big: [[400, 300], [400, 200], [400, 300]], // 75% and 50%: +25 and +10
+      Small: [[50, 10], [10, 1], [50, 40]], // 20% (-30); 2025 too few games
+      Rare: [[5, 5], [5, 5], [5, 5]], // never 30 games: no row
+    },
+    main: {},
+  };
+
+  it("colours each cell by its gap to that year and drops the current year", () => {
+    const h = genreHeatmap(doc, "any", 2026, 30, 30);
+    expect(h.years).toEqual([2024, 2025]);
+    expect(h.tags).toEqual(["Big", "Small"]); // sorted by average gap
+    const cell = (tag: string, year: number) => h.cells.find((c) => c.tag === tag && c.year === year);
+    expect(cell("Big", 2024)?.gap).toBeCloseTo(25);
+    expect(cell("Big", 2025)?.gap).toBeCloseTo(10);
+    expect(cell("Small", 2024)?.gap).toBeCloseTo(-30);
+    expect(cell("Small", 2025)).toBeUndefined();
+  });
+
+  it("keeps only the most common genres", () => {
+    expect(genreHeatmap(doc, "any", 2026, 1).tags).toEqual(["Big"]);
   });
 });

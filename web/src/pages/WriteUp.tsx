@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { EffectBar } from "../components/EffectBar";
 import { ErrorNote, Loading } from "../components/Loading";
 import { type Series, TimelineChart } from "../components/TimelineChart";
+import { FIRST_YEAR, ShareChart, firstYearPoints } from "../components/UnnoticedTrend";
+import { loadUnnoticedTrend } from "../data/unnoticed";
 import { REPO_URL, loadFindings } from "../data/findings";
 import { type TimelineDetail, fmtMonth, loadTimeline, monthlySeries } from "../data/timelines";
 import { fmtInt, fmtPct } from "../lib/format";
@@ -14,6 +16,7 @@ import { useTags } from "../lib/useTags";
 // The argument below is about specific events, so its numbers are fixed as of the date
 // it was written. The charts read the live data (past months don't change).
 const WRITTEN = "November 2026";
+const UPDATED = "December 2026";
 
 const SHELLS: [string, string, string[]][] = [
   ["Jun 2025", "哪吒传奇", ["Action RPG", "Hack and Slash", "Loot", "Isometric", "RPG"]],
@@ -42,7 +45,7 @@ export function WriteUp() {
   return (
     <article className="page prose writeup">
       <header className="page-header">
-        <p className="kicker">Write-up · {WRITTEN}</p>
+        <p className="kicker">Write-up · {WRITTEN}, updated {UPDATED}</p>
         <h1>What 60,000 Steam games say about genre mixes</h1>
         <p className="lede">
           Do some combinations of Steam tags do better than their parts would predict? Answering that took data on
@@ -166,6 +169,41 @@ export function WriteUp() {
         Beyond&apos;s launch in August 2019 briefly pulled scores down before Synthesis took them to their highest.
       </p>
 
+      <h2>Is Steam filling up with games nobody plays?</h2>
+      <p className="kicker">Added December 2026</p>
+      <p>
+        About 1,600 games from 2014 are still on Steam, against 20,095 from 2025. The obvious question is whether a
+        growing share of new games go nowhere. My first answer was yes, and it was wrong in an instructive way. Counting reviews today, 15% of
+        2016&apos;s games have fewer than 10 and 50% of 2025&apos;s. But a 2016 game has had ten years to collect
+        reviews, and a 2025 game one. The comparison measures age as much as anything.
+      </p>
+      <p>
+        So I measured a random sample of 15,577 games over the same stretch, their first twelve months after launch,
+        weighting each month by how many games it released:
+      </p>
+      <UnnoticedChart />
+      <p>
+        At the same age, the share that went unnoticed (fewer than 10 reviews in their first year) rose from 16% of
+        2014&apos;s games to 52% of 2018&apos;s, the years in which Steam replaced its Greenlight community vote with a
+        $100 fee per game. Then it stopped: about half of each year&apos;s games have gone unnoticed every year since,
+        while yearly releases nearly tripled. The straight-line change from 2018 to 2025 is +0.1 points a year, with a
+        90% interval from −0.3 to +0.6.
+      </p>
+      <p>
+        It isn&apos;t the shovelware either. About 90% of unnoticed games come from ordinary developers, not clone
+        groups or studios releasing ten or more games a year, and store pages with several signs of low effort fell
+        from 48% of 2018&apos;s games to 29% of 2025&apos;s. Among the games that do get noticed, fewer are poorly
+        received: 21% of 2014&apos;s scored under 60% positive in their first year, 10% of 2025&apos;s.
+      </p>
+      <p>
+        So through 2025, Steam got much bigger without a new game&apos;s odds of being noticed getting worse. The thing
+        to watch is late 2026. Releases surged (9,921 games in October and November, against 5,729 in the last three
+        months of 2025), and 33% of October&apos;s games had no reviews after two months, against 18% a year earlier.
+        One month isn&apos;t a trend; the <Link to="/unnoticed?view=signals">Unnoticed Releases</Link> page updates as
+        the months come in. The lesson echoes the asset-flip trap: before comparing two numbers, check that they
+        measure the same thing.
+      </p>
+
       <h2>Caveats</h2>
       <p>
         Tags are today&apos;s tags, not the ones a game launched with. Delisted games are missing. And a mix that beats its
@@ -178,10 +216,27 @@ export function WriteUp() {
         Everything here is live on the site and refreshed monthly: test any mix in the{" "}
         <Link to="/explore">Tag Explorer</Link>, browse <Link to="/gems">Hidden Gems</Link>, look up a game in{" "}
         <Link to="/games">Game Lookup</Link>, compare <Link to="/timelines">review timelines</Link>, or follow{" "}
-        <Link to="/releases">new releases</Link> through their first year. The pipeline, tests and notebooks are on{" "}
+        <Link to="/releases">new releases</Link> through their first year, or browse the{" "}
+        <Link to="/unnoticed">games nobody noticed</Link>. The pipeline, tests and notebooks are on{" "}
         <a href={REPO_URL}>GitHub</a>.
       </p>
     </article>
+  );
+}
+
+function UnnoticedChart() {
+  const t = useAsync(loadUnnoticedTrend, []);
+  if (t.error) return <ErrorNote error={t.error} />;
+  if (t.data === undefined) return <Loading label="Loading…" />;
+  if (!t.data) return null;
+  return (
+    <figure className="writeup-figure">
+      <ShareChart points={firstYearPoints(t.data)} names={[FIRST_YEAR]} label="Share of games unnoticed in their first year" />
+      <figcaption>
+        Share of each year&apos;s games with fewer than 10 reviews in their first 12 months; the band is a 90% interval.
+        Current data.
+      </figcaption>
+    </figure>
   );
 }
 

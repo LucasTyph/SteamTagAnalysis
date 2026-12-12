@@ -34,7 +34,7 @@ const TOOLS = [
   {
     to: "/findings",
     title: "Findings",
-    text: "Eight things the data says, from review bombs to which genres age well.",
+    text: "Nine things the data says, from review bombs to how many games go unnoticed.",
   },
 ];
 

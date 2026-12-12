@@ -21,7 +21,7 @@ interface Point {
 }
 
 /** Lines with 90% bands; points without an interval draw as a plain line. */
-function ShareChart({ points, names, label }: { points: Point[]; names: string[]; label: string }) {
+export function ShareChart({ points, names, label }: { points: Point[]; names: string[]; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -56,12 +56,25 @@ function ShareChart({ points, names, label }: { points: Point[]; names: string[]
 
 const range = (s: Share) => `90% interval ${s[1].toFixed(0)}–${s[2].toFixed(0)}%`;
 
-const FIRST_YEAR = "Unnoticed in its first year";
+export const FIRST_YEAR = "Unnoticed in its first year";
 const LOW_EFFORT = "Low-effort page (3+ of 5 signals)";
 const EARLY_UNDER = "Under 10 reviews";
 const EARLY_ZERO = "No reviews at all";
 const YEAR_NAMES = [FIRST_YEAR, LOW_EFFORT];
 const EARLY_NAMES = [EARLY_UNDER, EARLY_ZERO];
+
+/** The first-year unnoticed share per release year, as chart points. */
+export function firstYearPoints(t: UnnoticedTrend): Point[] {
+  return t.years.map((y) => ({
+    x: new Date(Date.UTC(y.year, 0)),
+    label: String(y.year),
+    series: FIRST_YEAR,
+    pct: y.under[0],
+    low: y.under[1],
+    high: y.under[2],
+    note: `${range(y.under)} · ${fmtInt(y.sampled)} games sampled`,
+  }));
+}
 
 export function TrendPanels({ t, q }: { t: UnnoticedTrend; q: UnnoticedQuality }) {
   const first = t.years[0];
@@ -75,15 +88,7 @@ export function TrendPanels({ t, q }: { t: UnnoticedTrend; q: UnnoticedQuality }
   if (!first || !last) return null;
 
   const yearly: Point[] = [
-    ...t.years.map((y) => ({
-      x: new Date(Date.UTC(y.year, 0)),
-      label: String(y.year),
-      series: FIRST_YEAR,
-      pct: y.under[0],
-      low: y.under[1],
-      high: y.under[2],
-      note: `${range(y.under)} · ${fmtInt(y.sampled)} games sampled`,
-    })),
+    ...firstYearPoints(t),
     ...effort.map((y) => ({
       x: new Date(Date.UTC(y.year, 0)),
       label: String(y.year),

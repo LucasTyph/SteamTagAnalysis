@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { BarList } from "../components/BarList";
 import { EffectBar } from "../components/EffectBar";
 import { ErrorNote, Loading } from "../components/Loading";
+import { FIRST_YEAR, ShareChart, firstYearPoints } from "../components/UnnoticedTrend";
+import { type UnnoticedTrend, loadUnnoticedTrend } from "../data/unnoticed";
 import { type ComboFinding, type Findings as Data, loadFindings } from "../data/findings";
 import { fmtMonth } from "../data/timelines";
 import { fmtInt, fmtPct, fmtPp } from "../lib/format";
@@ -11,16 +13,17 @@ import { useAsync } from "../lib/hooks";
 import { usePageMeta } from "../lib/pageMeta";
 
 export function Findings() {
-  usePageMeta("Findings", "Eight things 60,000 Steam games say about tag mixes, review bombs and which genres age well.");
+  usePageMeta("Findings", "Nine things 60,000 Steam games say about tag mixes, review bombs, which genres age well and how many games go unnoticed.");
   const f = useAsync(loadFindings, []);
+  const trend = useAsync(loadUnnoticedTrend, []);
   if (f.error) return <ErrorNote error={f.error} />;
   if (!f.data) return <Loading label="Loading findings…" />;
-  return <FindingsView f={f.data} />;
+  return <FindingsView f={f.data} trend={trend.data ?? null} />;
 }
 
 const exploreLink = (tags: string[]) => `/explore?tags=${encodeURIComponent(tags.join(","))}`;
 
-function FindingsView({ f }: { f: Data }) {
+function FindingsView({ f, trend }: { f: Data; trend: UnnoticedTrend | null }) {
   const first = f.year_trend.find((y) => y.games >= 1000) ?? f.year_trend[0];
   const last = f.year_trend[f.year_trend.length - 1];
   const small = f.size_buckets[0];
@@ -203,7 +206,37 @@ function FindingsView({ f }: { f: Data }) {
           </p>
         </Finding>
       )}
+
+      {trend && <UnnoticedFinding t={trend} />}
     </section>
+  );
+}
+
+function UnnoticedFinding({ t }: { t: UnnoticedTrend }) {
+  const p = t.plateau;
+  const first = t.years[0];
+  const start = p && t.years.find((y) => y.year === p.from);
+  const last = t.years.at(-1);
+  if (!p || !first || !start || !last) return null;
+  return (
+    <Finding
+      n={9}
+      title={`About half of new games go unnoticed, and that hasn't grown since ${p.from}`}
+      lede={
+        <>
+          Measured over each game&apos;s first year, {fmtPct(first.under[0], 0)} of {first.year}&apos;s games got fewer
+          than {t.unnoticed_below} reviews and {fmtPct(start.under[0], 0)} of {start.year}&apos;s. Since then it has
+          stayed around <strong>{p.mean.toFixed(0)}%</strong>, while yearly releases grew from {fmtInt(start.released)}{" "}
+          to {fmtInt(last.released)}. Most unnoticed games come from ordinary developers, not clone factories (
+          {fmtPct(last.from.other?.[0], 0)} in {last.year}).
+        </>
+      }
+    >
+      <ShareChart points={firstYearPoints(t)} names={[FIRST_YEAR]} label="Share of games unnoticed in their first year" />
+      <p className="more">
+        <Link to="/unnoticed?view=signals">How this is measured, and what predicts it →</Link>
+      </p>
+    </Finding>
   );
 }
 

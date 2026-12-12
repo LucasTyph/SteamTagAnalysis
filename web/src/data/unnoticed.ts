@@ -310,3 +310,46 @@ export function describeMonths(months: string[]): string {
   const last = months[months.length - 1];
   return `${first === last ? name(first) : `${name(first)}–${name(last)}`} ${last.slice(0, 4)}`;
 }
+
+export interface HeatCell {
+  tag: string;
+  year: number;
+  games: number;
+  share: number; // % under the threshold
+  gap: number; // share minus the year's overall share, in points
+}
+
+/**
+ * Genre × year cells for the most common tags. Colour encodes the gap to that year's
+ * average, which compares fairly across years even though newer games have had less
+ * time (every game in a year has). Years from `lastYear` on and cells under
+ * `minGames` games are left out; rows are sorted by their average gap.
+ */
+export function genreHeatmap(
+  doc: UnnoticedGenres,
+  kind: "any" | "main",
+  lastYear: number,
+  rows = 30,
+  minGames = 30,
+): { tags: string[]; years: number[]; cells: HeatCell[] } {
+  const idx = doc.years.map((y, i) => [y, i] as const).filter(([y]) => y < lastYear);
+  const overall = new Map(idx.map(([y, i]) => [y, doc.overall[i]]));
+  const totals = Object.entries(doc[kind]).map(([tag, s]) => [tag, idx.reduce((n, [, i]) => n + (s[i]?.[0] ?? 0), 0)] as const);
+  const top = totals.sort((a, b) => b[1] - a[1]).slice(0, rows).map(([t]) => t);
+  const cells: HeatCell[] = [];
+  for (const tag of top) {
+    for (const [year, i] of idx) {
+      const c = doc[kind][tag][i];
+      const o = overall.get(year);
+      if (!c || c[0] < minGames || !o || !o[0]) continue;
+      const share = (100 * c[1]) / c[0];
+      cells.push({ tag, year, games: c[0], share, gap: share - (100 * o[1]) / o[0] });
+    }
+  }
+  const mean = (t: string) => {
+    const g = cells.filter((c) => c.tag === t);
+    return g.reduce((s, c) => s + c.gap, 0) / (g.length || 1);
+  };
+  const tags = top.filter((t) => cells.some((c) => c.tag === t)).sort((a, b) => mean(b) - mean(a));
+  return { tags, years: idx.map(([y]) => y), cells };
+}

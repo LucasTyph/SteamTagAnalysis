@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type UnnoticedGenres, loadUnnoticedGenres, rankGenres, wilson } from "../data/unnoticed";
+import { type UnnoticedGenres, genreHeatmap, loadUnnoticedGenres, rankGenres, wilson } from "../data/unnoticed";
 import { SERIES_COLORS } from "../lib/colors";
 import { fmtInt, fmtPp } from "../lib/format";
 import { useAsync } from "../lib/hooks";
@@ -120,6 +120,7 @@ function Genres({ doc }: { doc: UnnoticedGenres }) {
         </div>
         {tag && <GenreTrend doc={doc} kind={kind} tag={tag} />}
       </div>
+      <GenreHeatmap doc={doc} kind={kind} lastYear={asOfYear} />
       <p className="muted small">
         Tags are player-voted, and players add descriptive tags (like <em>Wholesome</em> or{" "}
         <em>Roguelike Deckbuilder</em>) mostly to games they played, so those tags lean toward games that got noticed.
@@ -197,6 +198,64 @@ function GenreTrend({ doc, kind, tag }: { doc: UnnoticedGenres; kind: "any" | "m
         Years with fewer than {MIN_GAMES} {tag} games are left out. Every line rises toward recent years partly because
         newer games have had less time; compare {tag} with all games rather than with its own past.
       </p>
+    </div>
+  );
+}
+
+const BLUE = "#4a7fb5";
+const RED = "#d6604d";
+
+function GenreHeatmap({ doc, kind, lastYear }: { doc: UnnoticedGenres; kind: "any" | "main"; lastYear: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const heat = useMemo(() => genreHeatmap(doc, kind, lastYear), [doc, kind, lastYear]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !heat.cells.length) return;
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const chart = Plot.plot({
+      width: Math.max(el.clientWidth || 640, 560),
+      height: 24 * heat.tags.length + 80,
+      marginLeft: 170,
+      x: { type: "band", axis: "both", domain: heat.years, label: null, tickFormat: (y: number) => `'${String(y).slice(2)}` },
+      y: { domain: heat.tags, label: null },
+      color: {
+        type: "diverging",
+        domain: [-25, 25],
+        range: [BLUE, dark ? "#383838" : "#efefef", RED],
+        clamp: true,
+        legend: true,
+        label: `Points above or below the year's share under ${doc.threshold} reviews`,
+        tickFormat: (v: number) => (v > 0 ? `+${v}` : `${v}`),
+      },
+      marks: [
+        Plot.cell(heat.cells, { x: "year", y: "tag", fill: "gap", inset: 1, rx: 2 }),
+        Plot.tip(
+          heat.cells,
+          Plot.pointer({
+            x: "year",
+            y: "tag",
+            title: (c) =>
+              `${c.tag}, ${c.year}\n${c.share.toFixed(0)}% under ${doc.threshold} reviews (${fmtPp(c.gap, 0)} vs all games)\n${fmtInt(c.games)} games`,
+          }),
+        ),
+      ],
+      style: { background: "transparent", fontSize: "12px" },
+    });
+    el.replaceChildren(chart);
+    return () => chart.remove();
+  }, [heat, doc.threshold]);
+  if (!heat.cells.length) return null;
+  return (
+    <div className="panel">
+      <h2>Which genres go unnoticed, year by year</h2>
+      <p className="muted small">
+        The {heat.tags.length} most common genres. Red: more of that year&apos;s games went unnoticed than average; blue:
+        fewer. Comparing each cell with its own year keeps years comparable, since all of a year&apos;s games have had the
+        same time to collect reviews. Empty cells had fewer than 30 games.
+      </p>
+      <div className="table-wrap">
+        <div className="plot" ref={ref} role="img" aria-label="Genre by release year: share of games with few reviews, relative to each year" />
+      </div>
     </div>
   );
 }

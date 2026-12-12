@@ -12,6 +12,7 @@ const SECTIONS = [
   ["tags", "Tags"],
   ["effects", "Mix effects"],
   ["timelines", "Timelines"],
+  ["unnoticed", "Unnoticed games"],
   ["limits", "Limitations"],
   ["reproduce", "Reproduce it"],
 ] as const;
@@ -176,6 +177,35 @@ export function Methodology() {
           <strong>Nearest announcement</strong>: the closest developer post titled like an update or launch within ±45
           days. This is proximity, not cause. Some of the biggest drops were external events (pricing, account
           requirements, publisher controversies) that happened to land near a routine patch.
+        </li>
+      </ul>
+
+      <h2 id="unnoticed">Unnoticed games</h2>
+      <p>
+        A game counts as <strong>unnoticed</strong> with fewer than 10 reviews, and as <strong>poorly received</strong>{" "}
+        under 60% positive among games with 10 or more. Review counts are measured two ways, for two kinds of question:
+      </p>
+      <ul>
+        <li>
+          <strong>Today&apos;s totals</strong>, for comparing games released in the same year (the month-by-month
+          list, and genres within a year). Every game in a year has had about as long to collect reviews, so that
+          comparison is fair; comparing years this way is not, because older games have had longer.
+        </li>
+        <li>
+          <strong>At the same age</strong>, for comparing years: a seeded random sample of up to 300 games per release
+          quarter since 2014, plus 200 for each month since, each measured from its review history over its launch
+          month and the next, and over its first 12 calendar months (older histories only come by month). Estimates
+          are weighted by how many games each month released, with 90% intervals, and a trend is only called a rise
+          or a fall when its interval clears zero.
+        </li>
+        <li>
+          <strong>Store-page signals</strong> (screenshots, languages, description length, links, achievements, price)
+          describe pages as they are today, so games that took off may have improved theirs since launch. The release
+          tracker has saved each new game&apos;s page on launch day since December 2026, for a cleaner test later.
+        </li>
+        <li>
+          <strong>Removed games</strong> can&apos;t be measured. They are often the weakest, so older years look
+          better than they were, and the newest months, whose weak games haven&apos;t been removed yet, look worse.
         </li>
       </ul>
 
